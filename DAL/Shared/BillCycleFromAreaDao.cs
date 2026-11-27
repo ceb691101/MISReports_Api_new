@@ -99,12 +99,12 @@ namespace MISReports_Api.DAL.Shared
                     }
 
                     // Check count of records with min bill cycle
-                    string countSql = "SELECT COUNT(*) FROM areas WHERE bill_cycle = ?";
+                    string countSql = "SELECT COUNT(*) FROM areas WHERE calc_cycle = ?";
                     int count;
 
                     using (OleDbCommand cmd = new OleDbCommand(countSql, conn))
                     {
-                        cmd.Parameters.Add("@bill_cycle", OleDbType.Integer).Value = minCycle;
+                        cmd.Parameters.Add("@calc_cycle", OleDbType.Integer).Value = minCycle;
                         object countObj = cmd.ExecuteScalar();
                         count = Convert.ToInt32(countObj);
                     }
