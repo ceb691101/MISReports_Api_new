@@ -685,6 +685,9 @@
     <Compile Include="DAL\PUCSLReports\BulkPUCSLSolarCustomersDao.cs" />
     <Compile Include="DAL\PUCSLReports\OrdinaryPUCSLSolarCustomersDao.cs" />
     <Compile Include="DAL\PUCSLReports\SolarJournalsRetailDao.cs" />
+    <Compile Include="DAL\PUCSLReports\SolarJournalsRetailFormat2Dao.cs" />
+    <Compile Include="DAL\PUCSLReports\SolarJournalsBulkSummaryDao.cs" />
+    <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\SolarJournalTotalsDao.cs" />
     <Compile Include="DAL\ReportParamFlagsRepository.cs" />
     <Compile Include="DAL\Shared\ArrearsPositionbillcycleDao.cs" />
     <Compile Include="DAL\Shared\CalcCycleFromAreaDao.cs" />
