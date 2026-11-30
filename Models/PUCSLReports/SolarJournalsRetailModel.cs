@@ -41,4 +41,30 @@ namespace MISReports_Api.Models.PUCSLReports
         public decimal TotalCredit { get; set; }
         public decimal TotalDebit { get; set; }
     }
+
+    public class SolarJournalsRetailFormat2Request
+    {
+        public string ReportCategory { get; set; }
+        public string LocationCode { get; set; }
+        public string BillCycle { get; set; }
+        public string SolarType { get; set; }
+    }
+
+    public class SolarJournalsRetailFormat2Row
+    {
+        public string TariffCategory { get; set; }
+        public string Year { get; set; }
+        public string Month { get; set; }
+        public decimal? TransactionAmount { get; set; }
+        public decimal? Units { get; set; }
+        public int EntriesWithoutRate { get; set; }
+    }
+
+    public class SolarJournalsRetailFormat2Response
+    {
+        public string BillCycle { get; set; }
+        public List<SolarJournalsRetailFormat2Row> Rows { get; set; } = new List<SolarJournalsRetailFormat2Row>();
+        public decimal TotalTransactionAmount { get; set; }
+        public decimal TotalUnits { get; set; }
+    }
 }

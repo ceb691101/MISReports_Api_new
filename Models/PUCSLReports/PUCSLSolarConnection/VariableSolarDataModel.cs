@@ -42,6 +42,9 @@ namespace MISReports_Api.Models.PUCSLReports.PUCSLSolarConnection
         public int NoOfCustomersAggregator { get; set; }
         public decimal KwhUnitsAggregator { get; set; }
         public decimal PaidAmountAggregator { get; set; }
+        public decimal JournalAmount { get; set; }
+        public decimal JournalUnits { get; set; }
+        public int JournalEntriesWithoutRate { get; set; }
 
         // Error handling
         public string ErrorMessage { get; set; }

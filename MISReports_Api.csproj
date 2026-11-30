@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -624,6 +624,7 @@
     <Compile Include="DAL\Dashboard\TopCustomersDao.cs" />
     <Compile Include="DAL\CustomerDetails\PaymentInquiryDao.cs" />
     <Compile Include="DAL\CustomerDetails\StandingOrderDao.cs" />
+    <Compile Include="DAL\CustomerDetails\BillSmsInquiryDao.cs" />
     <Compile Include="DAL\Dashboard\SolarBulkCustomersDao.cs" />
     <Compile Include="DAL\Dashboard\SolarOrdinaryCustomersDao.cs" />
     <Compile Include="DAL\Analysis\SolarAgeAnalysisDao.cs" />
@@ -686,6 +687,9 @@
     <Compile Include="DAL\PUCSLReports\BulkPUCSLSolarCustomersDao.cs" />
     <Compile Include="DAL\PUCSLReports\OrdinaryPUCSLSolarCustomersDao.cs" />
     <Compile Include="DAL\PUCSLReports\SolarJournalsRetailDao.cs" />
+    <Compile Include="DAL\PUCSLReports\SolarJournalsRetailFormat2Dao.cs" />
+    <Compile Include="DAL\PUCSLReports\SolarJournalsBulkSummaryDao.cs" />
+    <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\SolarJournalTotalsDao.cs" />
     <Compile Include="DAL\ReportParamFlagsRepository.cs" />
     <Compile Include="DAL\Shared\ArrearsPositionbillcycleDao.cs" />
     <Compile Include="DAL\Shared\CalcCycleFromAreaDao.cs" />
@@ -990,6 +994,7 @@
     <Compile Include="Models\Dashboard\TopCustomersModel.cs" />
     <Compile Include="Models\CustomerDetails\PaymentInquiryModel.cs" />
     <Compile Include="Models\CustomerDetails\StandingOrderModel.cs" />
+    <Compile Include="Models\CustomerDetails\BillSmsInquiryModel.cs" />
     <Compile Include="Models\Dashboard\SolarBulkCustomersModel.cs" />
     <Compile Include="Models\Dashboard\SolarOrdinaryCustomersModel.cs" />
     <Compile Include="Models\Analysis\SolarAgeAnalysisModel.cs" />
