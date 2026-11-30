@@ -405,6 +405,7 @@
     <Compile Include="Controllers\DgmDashboard\DgmDashboardController.cs" />
     <Compile Include="Controllers\FIFO\IssueReceiptSummaryController.cs" />
     <Compile Include="Controllers\FIFO\QuantityMatFIFOController.cs" />
+    <Compile Include="Controllers\FIFO\QuantityInactiveFIFOController.cs" />
     <Compile Include="Controllers\General Ledger\CostcenterwisegldocumentController.cs" />
     <Compile Include="Controllers\General Ledger\DocInquiryGlController.cs" />
     <Compile Include="Controllers\General Ledger\GlInquiryByDocController.cs" />
@@ -636,6 +637,7 @@
     <Compile Include="DAL\DgmDashboard\DgmPendingApplicationsDao.cs" />
     <Compile Include="DAL\FIFO\IssueReceiptSummaryDAL.cs" />
     <Compile Include="DAL\FIFO\QuantityMatFIFODAL.cs" />
+    <Compile Include="DAL\FIFO\QuantityInactiveFIFODAL.cs" />
     <Compile Include="DAL\General Ledger\DocInquiryGlDAL.cs" />
     <Compile Include="DAL\General Ledger\GlInquiryByDocdal.CS" />
     <Compile Include="DAL\Inventory\MaterialPriceByYearDAL.cs" />
@@ -828,6 +830,7 @@
     <Compile Include="Models\PUCSLReports\OrdinaryPUCSLSolarCustomersModel.cs" />
     <Compile Include="Models\PUCSLReports\SolarJournalsRetailModel.cs" />
     <Compile Include="Models\FIFO\QuantityMatFIFOModel.cs" />
+    <Compile Include="Models\FIFO\QuantityInactiveFIFOModel.cs" />
     <Compile Include="Models\SMC- Management Information\AreaT1T2T3Model.cs" />
     <Compile Include="Models\SMC- Management Information\CCT1T2T3Model.cs" />
     <Compile Include="Models\SMC- Management Information\CostPaidJobProgressModel.cs" />
