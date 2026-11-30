@@ -533,6 +533,7 @@
     <Compile Include="Controllers\SRP\AreaWiseSRPEstimationPIVController.cs" />
     <Compile Include="Controllers\SRP\DivisionWiseSRPEstimationController.cs" />
     <Compile Include="Controllers\SystemController.cs" />
+    <Compile Include="Controllers\WorkInProgController\AreaWorkInProgressController.cs" />
     <Compile Include="Controllers\WorkInProgController\CostCenterWorkInProgressController.cs" />
     <Compile Include="Controllers\Debtors\AreasController.cs" />
     <Compile Include="Controllers\Debtors\BillCycleController.cs" />
@@ -923,6 +924,7 @@
     <Compile Include="DAL\SRP\AreaWiseSRPEstimationPIVPaidRepository.cs" />
     <Compile Include="DAL\SRP\Class1.csAreaWiseSRPApplicationPIVStatusRepository.cs" />
     <Compile Include="DAL\SRP\DivisionWiseSRPEstimationRepository.cs" />
+    <Compile Include="DAL\WorkInProgRepo\AreaWorkInProgressRepository.cs" />
     <Compile Include="DAL\WorkInProgRepo\CostCenterWorkInProgressRepository.cs" />
     <Compile Include="DAL\Debtors\AreasRepository.cs" />
     <Compile Include="DAL\Debtors\BillCycleRepository.cs" />
@@ -1133,6 +1135,7 @@
     <Compile Include="Models\TrialBalance\TrialBalanceModel.cs" />
     <Compile Include="Models\UserRoleModel.cs" />
     <Compile Include="Models\Inventory\WarehouseModel.cs" />
+    <Compile Include="Models\WorkInProgress\AreaWorkInProgressModel.cs" />
     <Compile Include="Models\WorkInProgress\CostCenterWorkInProgressModel.cs" />
     <Compile Include="Models\WorkInProgress\ProjectAgeAnalysisModel.cs" />
     <Compile Include="Models\WorkInProgress\ProjectCommitmentSummaryModel.cs" />
