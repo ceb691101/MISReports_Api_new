@@ -241,6 +241,8 @@ namespace MISReports_Api.DAL.CustomerDetails
                                     {
                                         string dailyPk = r["dly_pack_no"]?.ToString()?.Trim() ?? "";
                                         string readerCd = r["reader_code"]?.ToString()?.Trim() ?? "";
+                                        response.DailyPackNo = dailyPk;
+                                        response.ReaderCode = readerCd;
                                         foreach (var notice in response.DisconnectionNotices)
                                         {
                                             notice.DailyPackNo = dailyPk;
