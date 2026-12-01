@@ -537,6 +537,7 @@
     <Compile Include="Controllers\WorkInProgController\ProjectAgeAnalysisController.cs" />
     <Compile Include="Controllers\WorkInProgController\ProjectCommitmentSummaryController.cs" />
     <Compile Include="Controllers\WorkInProgController\WorkInProgressCompletedCostCenterwiseController.cs" />
+    <Compile Include="Controllers\WorkInProgController\WorkInProgressMonthlyAreaController.cs" />
     <Compile Include="DAL\Admin\ReportCategory\ReportCategoryRepository.cs" />
     <Compile Include="DAL\Admin\Report_Entry\ReportEntryRepository.cs" />
     <Compile Include="DAL\Admin\Report_Parameters\IReportParameterRepository.cs" />
@@ -896,6 +897,7 @@
     <Compile Include="DAL\WorkInProgRepo\ProjectAgeAnalysisRepository.cs" />
     <Compile Include="DAL\WorkInProgRepo\ProjectCommitmentSummaryRepository.cs" />
     <Compile Include="DAL\WorkInProgRepo\WorkInProgressCompletedCostCenterwiseRepository.cs" />
+    <Compile Include="DAL\WorkInProgRepo\WorkInProgressMonthlyAreaDAL.cs" />
     <Compile Include="DBAccess\DBConnection.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
@@ -1065,6 +1067,7 @@
     <Compile Include="Models\WorkInProgress\ProjectAgeAnalysisModel.cs" />
     <Compile Include="Models\WorkInProgress\ProjectCommitmentSummaryModel.cs" />
     <Compile Include="Models\WorkInProgress\WorkInProgressCompletedCostCenterwisemodel.cs" />
+    <Compile Include="Models\WorkInProgress\WorkInProgressMonthlyAreaModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\Admin\Report_Parameters\IReportParameterService.cs" />
     <Compile Include="Services\Admin\Report_Parameters\ReportParameterService.cs" />
