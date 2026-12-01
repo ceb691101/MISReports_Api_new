@@ -557,6 +557,7 @@
     <Compile Include="Controllers\Inventory\WarehouseController.cs" />
     <Compile Include="Controllers\WorkInProgController\ProjectAgeAnalysisController.cs" />
     <Compile Include="Controllers\WorkInProgController\ProjectCommitmentSummaryController.cs" />
+    <Compile Include="Controllers\WorkInProgController\ProjectPaySlipDetailsController.cs" />
     <Compile Include="Controllers\WorkInProgController\WorkInProgressCompletedCostCenterwiseController.cs" />
     <Compile Include="Controllers\WorkInProgController\WorkInProgressMaintenanceController.cs" />
     <Compile Include="DAL\Admin\ReportCategory\ReportCategoryRepository.cs" />
@@ -967,6 +968,7 @@
     <Compile Include="DAL\Inventory\WarehouseRepository.cs" />
     <Compile Include="DAL\WorkInProgRepo\ProjectAgeAnalysisRepository.cs" />
     <Compile Include="DAL\WorkInProgRepo\ProjectCommitmentSummaryRepository.cs" />
+    <Compile Include="DAL\WorkInProgRepo\ProjectPaySlipDetailsRepository.cs" />
     <Compile Include="DAL\WorkInProgRepo\WorkInProgressCompletedCostCenterwiseRepository.cs" />
     <Compile Include="DAL\WorkInProgRepo\WorkInProgressMaintenanceRepository.cs" />
     <Compile Include="DBAccess\DBConnection.cs" />
@@ -1143,6 +1145,7 @@
     <Compile Include="Models\WorkInProgress\CostCenterWorkInProgressModel.cs" />
     <Compile Include="Models\WorkInProgress\ProjectAgeAnalysisModel.cs" />
     <Compile Include="Models\WorkInProgress\ProjectCommitmentSummaryModel.cs" />
+    <Compile Include="Models\WorkInProgress\ProjectPaySlipDetailsModel.cs" />
     <Compile Include="Models\WorkInProgress\WorkInProgressCompletedCostCenterwisemodel.cs" />
     <Compile Include="Models\WorkInProgress\WorkInProgressMaintenanceModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
