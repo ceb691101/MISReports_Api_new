@@ -1,4 +1,4 @@
-﻿using MISReports_Api.DAL.SolarInformation.SolarProgressClarification;
+using MISReports_Api.DAL.SolarInformation.SolarProgressClarification;
 using MISReports_Api.DAL.SolarInformation.SolarPVConnections;
 using MISReports_Api.DAL.SolarInformation.SolarPaymentRetail;
 using MISReports_Api.DAL.SolarInformation.SolarPVCapacity;
@@ -10,14 +10,18 @@ using MISReports_Api.Models.SolarInformation;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.Net.Http;
 using System.Web.Http;
 using System.Linq;
+
 
 namespace MISReports_Api.Controllers
 {
     [RoutePrefix("solarapi")]
     public class SolarController : ApiController
     {
+        private static readonly NLog.Logger logger = NLog.LogManager.GetCurrentClassLogger();
+
         
         private readonly DetailedDao _detailedDao = new DetailedDao();
         private readonly SummaryDao _summaryDao = new SummaryDao();
@@ -32,12 +36,15 @@ namespace MISReports_Api.Controllers
         private readonly PVCapacityBulkDao _pvCapacityBulkDao = new PVCapacityBulkDao();
         private readonly PVCapacitySummaryDao _pvCapacitySummaryDao = new PVCapacitySummaryDao();
         private readonly SolarPaymentBulkDao _solarPaymentBulkDao = new SolarPaymentBulkDao();
+        private readonly SolarRooftopPaymentsandExportUnitsDao _solarRooftopPaymentsandExportUnitsDao = new SolarRooftopPaymentsandExportUnitsDao();
         private readonly SolarReadingRetailDetailedDao _solarReadingDetailedDao = new SolarReadingRetailDetailedDao();
         private readonly SolarReadingRetailSummaryDao _solarReadingSummaryDao = new SolarReadingRetailSummaryDao();
         private readonly SolarReadingUsageBulkDao _solarReadingUsageBulkDao = new SolarReadingUsageBulkDao();
         private readonly SolarCustomerInforOrdinaryDao _solarCustomerInforOrdinaryDao = new SolarCustomerInforOrdinaryDao();
         private readonly SolarCustomerInforBulkDao _solarCustomerInforBulkDao = new SolarCustomerInforBulkDao();
         private readonly RoofTopSolarInputDataDao _roofTopSolarInputDataDao = new RoofTopSolarInputDataDao();
+        private readonly SolarPaymentLissReconDao _solarPaymentLissReconDao = new SolarPaymentLissReconDao();
+        private readonly SolarJournalsBulkDao _solarJournalsBulkDao = new SolarJournalsBulkDao();
 
 
         [HttpGet]
@@ -249,6 +256,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "ProcessOrdinaryDetailedRequest failed");
                 return Ok(new
                 {
                     data = (object)null,
@@ -351,6 +359,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "ProcessOrdinarySummaryRequest failed");
                 return Ok(new
                 {
                     data = (object)null,
@@ -395,6 +404,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "ProcessDetailedRequest failed");
                 return Ok(new
                 {
                     data = (object)null,
@@ -439,6 +449,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "ProcessSummaryRequest failed");
                 return Ok(new
                 {
                     data = (object)null,
@@ -657,6 +668,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "ProcessPVBulkConnectionRequest failed");
                 return Ok(new
                 {
                     data = (object)null,
@@ -713,6 +725,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "ProcessPVConnectionRequest failed");
                 return Ok(new
                 {
                     data = (object)null,
@@ -841,6 +854,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "ProcessRetailDetailedRequest failed");
                 return Ok(new
                 {
                     data = (object)null,
@@ -922,6 +936,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "ProcessRetailSummaryRequest failed. request={@request}", request);
                 return Ok(new
                 {
                     data = (object)null,
@@ -983,6 +998,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "ProcessRetailBulkSummaryRequest failed. request={@request}", request);
                 return Ok(new
                 {
                     data = (object)null,
@@ -1086,6 +1102,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "ProcessPVCapacityOrdinaryRequest failed");
                 return Ok(new
                 {
                     data = (object)null,
@@ -1199,6 +1216,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "ProcessPVCapacityBulkRequest failed");
                 return Ok(new
                 {
                     data = (object)null,
@@ -1312,6 +1330,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "ProcessPVCapacitySummaryRequest failed");
                 return Ok(new
                 {
                     data = (object)null,
@@ -1419,6 +1438,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "ProcessSolarPaymentBulkRequest failed");
                 return Ok(new
                 {
                     data = (object)null,
@@ -1436,6 +1456,110 @@ namespace MISReports_Api.Controllers
                 request.ProvCode,
                 request.Region
             );
+        }
+
+        [HttpGet]
+        [Route("solar-rooftop-payments-export-units")]
+        public IHttpActionResult GetSolarRooftopPaymentsAndExportUnitsReport(
+            [FromUri] string customerType,
+            [FromUri] string type,
+            [FromUri] string divisionOrProvince = null,
+            [FromUri] string billCycle = null,
+            [FromUri] string reportType = "payments")
+        {
+            // Accept requests from frontend versions using the original parameter name.
+            // An optional scope parameter lets Web API reach this action for either name.
+            if (string.IsNullOrWhiteSpace(divisionOrProvince))
+                divisionOrProvince = Request.GetQueryNameValuePairs()
+                    .FirstOrDefault(parameter => string.Equals(parameter.Key, "division", StringComparison.OrdinalIgnoreCase))
+                    .Value;
+
+            var validationErrors = new List<string>();
+
+            if (string.IsNullOrWhiteSpace(customerType))
+                validationErrors.Add("Customer type is required.");
+            else if (!new[] { "ordinary", "bulk" }.Contains(customerType.Trim(), StringComparer.OrdinalIgnoreCase))
+                validationErrors.Add("Customer type must be Ordinary or Bulk.");
+
+            if (string.IsNullOrWhiteSpace(billCycle))
+                validationErrors.Add("Bill cycle is required.");
+
+            if (string.IsNullOrWhiteSpace(type))
+                validationErrors.Add("Type is required.");
+            else if (!new[] { "Province", "Division" }.Contains(type.Trim(), StringComparer.OrdinalIgnoreCase))
+                validationErrors.Add("Type must be Province or Division.");
+
+            if (string.IsNullOrWhiteSpace(divisionOrProvince))
+                validationErrors.Add("Province or division is required.");
+
+            if (string.IsNullOrWhiteSpace(reportType))
+                validationErrors.Add("Report type is required.");
+            else if (!new[] { "payments", "exportunits", "export units" }.Contains(reportType.Trim(), StringComparer.OrdinalIgnoreCase))
+                validationErrors.Add("Report type must be payments or exportUnits.");
+
+            if (validationErrors.Count > 0)
+            {
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = string.Join("; ", validationErrors)
+                });
+            }
+
+            bool isProvince = type.Trim().Equals("Province", StringComparison.OrdinalIgnoreCase);
+            string locationCode = divisionOrProvince.Trim();
+            // The province dropdown displays "code - name" but filters by code only.
+            // Accept that display text from manual Swagger requests as well.
+            if (isProvince)
+            {
+                int separator = locationCode.IndexOf('-');
+                if (separator > 0)
+                    locationCode = locationCode.Substring(0, separator).Trim();
+            }
+
+            var request = new SolarRooftopPaymentsandExportUnitsRequest
+            {
+                CustomerType = customerType.Trim(),
+                BillCycle = billCycle.Trim(),
+                Province = isProvince ? locationCode : null,
+                Area = null,
+                Region = isProvince ? null : locationCode,
+                ReportType = reportType.Trim().Equals("exportunits", StringComparison.OrdinalIgnoreCase) ||
+                    reportType.Trim().Equals("export units", StringComparison.OrdinalIgnoreCase)
+                    ? SolarRooftopReportType.ExportUnits
+                    : SolarRooftopReportType.Payments
+            };
+
+            try
+            {
+                if (!_solarRooftopPaymentsandExportUnitsDao.TestConnection(out string connError, request.CustomerType))
+                {
+                    return Ok(new
+                    {
+                        data = (object)null,
+                        errorMessage = "Database connection failed.",
+                        errorDetails = connError
+                    });
+                }
+
+                var data = _solarRooftopPaymentsandExportUnitsDao.GetReport(request);
+
+                return Ok(new
+                {
+                    data = data,
+                    errorMessage = (string)null
+                });
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "GetSolarRooftopPaymentsAndExportUnitsReport failed. customerType={customerType}, type={type}, divisionOrProvince={divisionOrProvince}, billCycle={billCycle}, reportType={reportType}", customerType, type, divisionOrProvince, billCycle, reportType);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "Cannot get solar rooftop payments and export units report data.",
+                    errorDetails = ex.Message
+                });
+            }
         }
 
 
@@ -1533,6 +1657,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "ProcessSolarReadingDetailedRequest failed");
                 return Ok(new
                 {
                     data = (object)null,
@@ -1636,6 +1761,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "ProcessSolarReadingSummaryRequest failed");
                 return Ok(new
                 {
                     data = (object)null,
@@ -1764,6 +1890,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "ProcessSolarReadingUsageBulkRequest failed");
                 return Ok(new
                 {
                     data = (object)null,
@@ -1860,6 +1987,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "GetSolarCustomerInformation failed. accountNumber={accountNumber}", accountNumber);
                 System.Diagnostics.Trace.WriteLine($"ERROR in GetCustomerInformation: {ex.Message}");
                 System.Diagnostics.Trace.WriteLine($"Stack Trace: {ex.StackTrace}");
 
@@ -1921,6 +2049,7 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
+                logger.Error(ex, "GetRoofTopSolarInputReport failed. calcCycle={calcCycle}, reportType={reportType}, typeCode={typeCode}", calcCycle, reportType, typeCode);
                 System.Diagnostics.Trace.WriteLine($"ERROR GetRoofTopSolarInputReport: {ex.Message}");
                 System.Diagnostics.Trace.WriteLine($"Stack Trace: {ex.StackTrace}");
                 return Ok(new
@@ -1932,5 +2061,99 @@ namespace MISReports_Api.Controllers
             }
         }
 
+        //Solor Liss recon
+
+        [HttpGet]
+        [Route("payment-liss-recon")]
+        public IHttpActionResult GetPaymentLissReconReport(
+            [FromUri] string billCycle,
+            [FromUri] string reportCategory,
+            [FromUri] string typeCode)
+        {
+            var validationErrors = new List<string>();
+
+            if (string.IsNullOrWhiteSpace(billCycle))
+                validationErrors.Add("Bill cycle is required.");
+
+            if (string.IsNullOrWhiteSpace(reportCategory))
+                validationErrors.Add("Report category (Province or Division) is required.");
+
+            if (string.IsNullOrWhiteSpace(typeCode))
+                validationErrors.Add("Province/Division code is required.");
+
+            if (validationErrors.Count > 0)
+            {
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = string.Join("; ", validationErrors)
+                });
+            }
+
+            try
+            {
+                var request = new SolarPaymentLissReconRequest
+                {
+                    BillCycle = billCycle.Trim(),
+                    ReportCategory = reportCategory.Trim(),
+                    TypeCode = typeCode.Trim()
+                };
+
+                var result = _solarPaymentLissReconDao.GetReconciliationReport(request);
+                return Ok(new
+                {
+                    data = result,
+                    errorMessage = (string)null
+                });
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "GetPaymentLissReconReport failed. billCycle={billCycle}, reportCategory={reportCategory}, typeCode={typeCode}", billCycle, reportCategory, typeCode);
+                System.Diagnostics.Trace.WriteLine($"ERROR GetPaymentLissReconReport: {ex.Message}");
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "Error generating Solar Payment & LISS Reconciliation report.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
+
+        //SolarJournalsBulkDao//
+        [HttpGet]
+        [Route("solar-journals/bulk")]
+        public IHttpActionResult GetSolarJournalsBulk(
+    [FromUri] string billCycle,
+    [FromUri] string reportCategory,
+    [FromUri] string typeCode = null)
+        {
+            if (string.IsNullOrWhiteSpace(billCycle))
+                return Ok(new { data = (object)null, errorMessage = "Bill cycle is required." });
+
+            if (string.IsNullOrWhiteSpace(reportCategory))
+                return Ok(new { data = (object)null, errorMessage = "Report category is required." });
+
+            try
+            {
+                var request = new SolarJournalsBulkRequest
+                {
+                    BillCycle = billCycle.Trim(),
+                    ReportCategory = reportCategory.Trim(),
+                    TypeCode = typeCode?.Trim()
+                };
+
+                var result = _solarJournalsBulkDao.GetSolarJournals(request);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "GetSolarJournalsBulk failed. billCycle={billCycle}, reportCategory={reportCategory}, typeCode={typeCode}", billCycle, reportCategory, typeCode);
+                return Ok(new { data = (object)null, errorMessage = ex.Message });
+            }
+        }
+
     }
 }
+
+

@@ -1,4 +1,4 @@
-﻿using MISReports_Api.DBAccess;
+using MISReports_Api.DBAccess;
 using MISReports_Api.Helpers;
 using MISReports_Api.Models.PUCSLReports.PUCSLSolarConnection;
 using MISReports_Api.Models.SolarInformation;
@@ -70,13 +70,18 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 string rowMonth = bcParts.Length > 0 ? MonthNameToNumber(bcParts[0]) : monthYear;
                 string rowYear = bcParts.Length > 1 ? bcParts[1] : "";
 
+                var journalTotals = SolarJournalTotalsDao.GetByTariffCategory(request);
                 foreach (var tc in categories)
                 {
+                    journalTotals.TryGetValue(tc.TariffCat, out var journals);
                     var model = new VariableSolarDataModel
                     {
                         Category = tc.TariffCatDisplay,
                         Year = rowYear,
-                        Month = rowMonth
+                        Month = rowMonth,
+                        JournalAmount = journals.Amount,
+                        JournalUnits = journals.Units,
+                        JournalEntriesWithoutRate = journals.EntriesWithoutRate
                     };
 
                     // ── ORDINARY ─────────────────────────────────────────────
@@ -116,9 +121,18 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                     {
                         // Bulk database uses padded province codes
                         string bulkTypeCode = request.TypeCode;
-                        if (reportType == SolarReportType.Province && request.TypeCode.Length == 1)
+                        if (reportType == SolarReportType.Province && !string.IsNullOrEmpty(request.TypeCode) && int.TryParse(request.TypeCode, out _))
                         {
-                            bulkTypeCode = request.TypeCode.PadLeft(2, '0');
+                            // bulkTypeCode = request.TypeCode.PadLeft(2, '0'); - By Dinuli 2026-09-23
+
+                            if (char.IsDigit(request.TypeCode[0]))
+                            {
+                                bulkTypeCode = request.TypeCode.PadLeft(2, '0');
+                            }
+                            else
+                            {
+                                bulkTypeCode = request.TypeCode;
+                            }
                         }
 
                         // Query each capacity range for bulk
@@ -151,6 +165,19 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
 
                     model.ErrorMessage = string.Empty;
                     results.Add(model);
+                }
+
+                if (journalTotals.TryGetValue(SolarJournalTotalsDao.UnclassifiedTariff, out var unclassified))
+                {
+                    results.Add(new VariableSolarDataModel
+                    {
+                        Category = SolarJournalTotalsDao.UnclassifiedTariff,
+                        Year = rowYear,
+                        Month = rowMonth,
+                        JournalAmount = unclassified.Amount,
+                        JournalUnits = unclassified.Units,
+                        JournalEntriesWithoutRate = unclassified.EntriesWithoutRate
+                    });
                 }
 
                 logger.Info($"=== END GetVariableSolarDataReport — {results.Count} rows ===");

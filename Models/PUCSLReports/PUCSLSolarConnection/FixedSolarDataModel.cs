@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace MISReports_Api.Models.PUCSLReports.PUCSLSolarConnection
 {
@@ -34,6 +34,7 @@ namespace MISReports_Api.Models.PUCSLReports.PUCSLSolarConnection
         public decimal BulkKwhAt37 { get; set; }
         public decimal BulkKwhAt2318 { get; set; }
         public decimal BulkKwhAt2706 { get; set; }
+        public decimal BulkKwhOthers { get; set; }
 
         // --- Combined kWh Purchased (Ordinary + Bulk) returned to frontend ---
         public decimal KwhAt1550 { get; set; }
@@ -46,6 +47,9 @@ namespace MISReports_Api.Models.PUCSLReports.PUCSLSolarConnection
 
         // --- Paid Amount (sum of all kwh_sales: ordinary + bulk) ---
         public decimal PaidAmount { get; set; }
+        public decimal JournalAmount { get; set; }
+        public decimal JournalUnits { get; set; }
+        public int JournalEntriesWithoutRate { get; set; }
 
         // Internal / error
         public string ErrorMessage { get; set; }
