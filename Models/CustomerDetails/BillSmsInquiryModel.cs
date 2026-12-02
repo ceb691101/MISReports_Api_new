@@ -89,6 +89,8 @@ namespace MISReports_Api.Models.CustomerDetails
         public string ProvinceServer { get; set; }
         public string CustomerName { get; set; }
         public string Address { get; set; }
+        public string DailyPackNo { get; set; }
+        public string ReaderCode { get; set; }
         public List<DelayInterestMessageItem> DelayInterestMessages { get; set; } = new List<DelayInterestMessageItem>();
         public List<DisconnectionNoticeItem> DisconnectionNotices { get; set; } = new List<DisconnectionNoticeItem>();
         public List<PaymentReminderItem> PaymentReminders { get; set; } = new List<PaymentReminderItem>();
