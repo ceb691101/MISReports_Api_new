@@ -263,5 +263,34 @@ namespace MISReports_Api.Controllers
                 return Ok(new { data = (object)null, errorMessage = "Cannot get standing order report.", errorDetails = ex.Message });
             }
         }
+
+        /// <summary>POST api/customerdetails/bill-sms-inquiry</summary>
+        /// Bill SMS Inquiry – Messages, Disconnection Notices & Payment Reminders
+        [HttpPost]
+        [Route("bill-sms-inquiry")]
+        public IHttpActionResult GetBillSmsInquiry([FromBody] BillSmsInquiryRequest request)
+        {
+            try
+            {
+                if (request == null || string.IsNullOrWhiteSpace(request.AcctNumber))
+                {
+                    return BadRequest("Account number is required.");
+                }
+
+                var dao = new BillSmsInquiryDao();
+                var result = dao.GetBillSmsInquiry(request.AcctNumber);
+
+                return Ok(new
+                {
+                    data = result,
+                    errorMessage = string.IsNullOrWhiteSpace(result.ErrorMessage) ? (string)null : result.ErrorMessage
+                });
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "GetBillSmsInquiry failed. request={@request}", request);
+                return Ok(new { data = (object)null, errorMessage = "Cannot get Bill SMS Inquiry report.", errorDetails = ex.Message });
+            }
+        }
     }
 }

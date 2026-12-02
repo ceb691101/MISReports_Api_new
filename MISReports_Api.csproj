@@ -16,8 +16,8 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <MvcBuildViews>false</MvcBuildViews>
     <UseIISExpress>true</UseIISExpress>
-    <Use64BitIISExpress>true</Use64BitIISExpress>
-    <IISExpressSSLPort />
+    <Use64BitIISExpress>false</Use64BitIISExpress>
+    <IISExpressSSLPort>44381</IISExpressSSLPort>
     <IISExpressAnonymousAuthentication />
     <IISExpressWindowsAuthentication />
     <IISExpressUseClassicPipelineMode />
@@ -405,10 +405,12 @@
     <Compile Include="Controllers\DgmDashboard\DgmDashboardController.cs" />
     <Compile Include="Controllers\FIFO\IssueReceiptSummaryController.cs" />
     <Compile Include="Controllers\FIFO\QuantityMatFIFOController.cs" />
+    <Compile Include="Controllers\FIFO\QuantityInactiveFIFOController.cs" />
     <Compile Include="Controllers\General Ledger\CostcenterwisegldocumentController.cs" />
     <Compile Include="Controllers\General Ledger\DocInquiryGlController.cs" />
     <Compile Include="Controllers\General Ledger\GlInquiryByDocController.cs" />
     <Compile Include="Controllers\Inventory\MaterialPriceByYearController.cs" />
+    <Compile Include="Controllers\Inventory\QuantityOnHandGradeCodewiseController.cs" />
     <Compile Include="Controllers\Inventory\QuantityOnHandLessThanReorderLevelController.cs" />
     <Compile Include="Controllers\PHV - FIFO\PHVDamageBOSController.cs" />
     <Compile Include="Controllers\PHV - FIFO\PHVNonMovingBOSController.cs" />
@@ -533,6 +535,7 @@
     <Compile Include="Controllers\SRP\AreaWiseSRPEstimationPIVController.cs" />
     <Compile Include="Controllers\SRP\DivisionWiseSRPEstimationController.cs" />
     <Compile Include="Controllers\SystemController.cs" />
+    <Compile Include="Controllers\WorkInProgController\AreaWorkInProgressController.cs" />
     <Compile Include="Controllers\WorkInProgController\CostCenterWorkInProgressController.cs" />
     <Compile Include="Controllers\Debtors\AreasController.cs" />
     <Compile Include="Controllers\Debtors\BillCycleController.cs" />
@@ -555,10 +558,13 @@
     <Compile Include="Controllers\TrialBalance\TrialBalanceController.cs" />
     <Compile Include="Controllers\UserRoleController.cs" />
     <Compile Include="Controllers\Inventory\WarehouseController.cs" />
+    <Compile Include="Controllers\WorkInProgController\MaintenanceWorkInProgressController.cs" />
     <Compile Include="Controllers\WorkInProgController\ProjectAgeAnalysisController.cs" />
     <Compile Include="Controllers\WorkInProgController\ProjectCommitmentSummaryController.cs" />
+    <Compile Include="Controllers\WorkInProgController\ProjectPaySlipDetailsController.cs" />
     <Compile Include="Controllers\WorkInProgController\WorkInProgressCompletedCostCenterwiseController.cs" />
     <Compile Include="Controllers\WorkInProgController\WorkInProgressMonthlyDetailController.cs" />
+    <Compile Include="Controllers\WorkInProgController\WorkInProgressMaintenanceController.cs" />
     <Compile Include="DAL\Admin\ReportCategory\ReportCategoryRepository.cs" />
     <Compile Include="DAL\Admin\Report_Entry\ReportEntryRepository.cs" />
     <Compile Include="DAL\Admin\Report_Parameters\IReportParameterRepository.cs" />
@@ -624,6 +630,7 @@
     <Compile Include="DAL\Dashboard\TopCustomersDao.cs" />
     <Compile Include="DAL\CustomerDetails\PaymentInquiryDao.cs" />
     <Compile Include="DAL\CustomerDetails\StandingOrderDao.cs" />
+    <Compile Include="DAL\CustomerDetails\BillSmsInquiryDao.cs" />
     <Compile Include="DAL\Dashboard\SolarBulkCustomersDao.cs" />
     <Compile Include="DAL\Dashboard\SolarOrdinaryCustomersDao.cs" />
     <Compile Include="DAL\Analysis\SolarAgeAnalysisDao.cs" />
@@ -635,9 +642,11 @@
     <Compile Include="DAL\DgmDashboard\DgmPendingApplicationsDao.cs" />
     <Compile Include="DAL\FIFO\IssueReceiptSummaryDAL.cs" />
     <Compile Include="DAL\FIFO\QuantityMatFIFODAL.cs" />
+    <Compile Include="DAL\FIFO\QuantityInactiveFIFODAL.cs" />
     <Compile Include="DAL\General Ledger\DocInquiryGlDAL.cs" />
     <Compile Include="DAL\General Ledger\GlInquiryByDocdal.CS" />
     <Compile Include="DAL\Inventory\MaterialPriceByYearDAL.cs" />
+    <Compile Include="DAL\Inventory\QuantityOnHandGradeCodewiseDAL.cs" />
     <Compile Include="DAL\Inventory\QuantityOnHandLessThanReorderLevelDAL.cs" />
     <Compile Include="DAL\PHV - FIFO\PHVDamageBOSDAL.cs" />
     <Compile Include="DAL\PHV - FIFO\PHVNonMovingBOSDAL.cs" />
@@ -685,6 +694,9 @@
     <Compile Include="DAL\PUCSLReports\BulkPUCSLSolarCustomersDao.cs" />
     <Compile Include="DAL\PUCSLReports\OrdinaryPUCSLSolarCustomersDao.cs" />
     <Compile Include="DAL\PUCSLReports\SolarJournalsRetailDao.cs" />
+    <Compile Include="DAL\PUCSLReports\SolarJournalsRetailFormat2Dao.cs" />
+    <Compile Include="DAL\PUCSLReports\SolarJournalsBulkSummaryDao.cs" />
+    <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\SolarJournalTotalsDao.cs" />
     <Compile Include="DAL\ReportParamFlagsRepository.cs" />
     <Compile Include="DAL\Shared\ArrearsPositionbillcycleDao.cs" />
     <Compile Include="DAL\Shared\CalcCycleFromAreaDao.cs" />
@@ -718,6 +730,8 @@
     <Compile Include="DAL\SMC- Management Information\SMCEstimateJobStatusDAL.cs" />
     <Compile Include="DAL\SMC- Management Information\SMCJobProgressDAL.cs" />
     <Compile Include="DAL\General\MeterReadingCompletionStatusDao.cs" />
+    <Compile Include="DAL\General\SecurityDepositInterestDao.cs" />
+    <Compile Include="DAL\SMC- Management Information\SMCLineDetailsByProvinceDAL.cs" />
     <Compile Include="DAL\SolarInformation\SolarJournalsBulkDao.cs" />
     <Compile Include="DAL\SolarInformation\SolarRooftopPaymentsandExportUnitsDao.cs" />
     <Compile Include="DAL\SMC\SMCMatDetailsDAL.cs" />
@@ -797,6 +811,7 @@
     <Compile Include="Models\General Ledger\DocInquiryGlModel.cs" />
     <Compile Include="Models\General Ledger\GlInquiryByDocModel.CS" />
     <Compile Include="Models\Inventory\MaterialPriceByYearModel.cs" />
+    <Compile Include="Models\Inventory\QuantityOnHandGradeCodewiseModel.cs" />
     <Compile Include="Models\Inventory\QuantityOnHandLessThanReorderLevelModel.cs" />
     <Compile Include="Models\PHV - FIFO\PHVDamageBOSModel.cs" />
     <Compile Include="Models\PHV - FIFO\PHVNonMovingBOSModel.cs" />
@@ -821,6 +836,7 @@
     <Compile Include="Models\PUCSLReports\OrdinaryPUCSLSolarCustomersModel.cs" />
     <Compile Include="Models\PUCSLReports\SolarJournalsRetailModel.cs" />
     <Compile Include="Models\FIFO\QuantityMatFIFOModel.cs" />
+    <Compile Include="Models\FIFO\QuantityInactiveFIFOModel.cs" />
     <Compile Include="Models\SMC- Management Information\AreaT1T2T3Model.cs" />
     <Compile Include="Models\SMC- Management Information\CCT1T2T3Model.cs" />
     <Compile Include="Models\SMC- Management Information\CostPaidJobProgressModel.cs" />
@@ -849,6 +865,8 @@
     <Compile Include="Models\SMC- Management Information\SMCEstimateJobStatusModel.cs" />
     <Compile Include="Models\SMC- Management Information\SMCJobProgressModel.cs" />
     <Compile Include="Models\General\MeterReadingCompletionStatusModel.cs" />
+    <Compile Include="Models\General\SecurityDepositInterestModel.cs" />
+    <Compile Include="Models\SMC- Management Information\SMCLineDetailsByProvinceModel.cs" />
     <Compile Include="Models\SolarInformation\SolarJournalsBulkModel.cs" />
     <Compile Include="Models\SolarInformation\SolarRooftopPaymentsandExportUnitsModel.cs" />
     <Compile Include="Models\SMC\SMCMatDetailsModel.cs" />
@@ -920,6 +938,7 @@
     <Compile Include="DAL\SRP\AreaWiseSRPEstimationPIVPaidRepository.cs" />
     <Compile Include="DAL\SRP\Class1.csAreaWiseSRPApplicationPIVStatusRepository.cs" />
     <Compile Include="DAL\SRP\DivisionWiseSRPEstimationRepository.cs" />
+    <Compile Include="DAL\WorkInProgRepo\AreaWorkInProgressRepository.cs" />
     <Compile Include="DAL\WorkInProgRepo\CostCenterWorkInProgressRepository.cs" />
     <Compile Include="DAL\Debtors\AreasRepository.cs" />
     <Compile Include="DAL\Debtors\BillCycleRepository.cs" />
@@ -957,10 +976,13 @@
     <Compile Include="DAL\TrialBalance\TrialBalanceRepository.cs" />
     <Compile Include="DAL\UserRoleRepository.cs" />
     <Compile Include="DAL\Inventory\WarehouseRepository.cs" />
+    <Compile Include="DAL\WorkInProgRepo\MaintenanceWorkInProgressRepository.cs" />
     <Compile Include="DAL\WorkInProgRepo\ProjectAgeAnalysisRepository.cs" />
     <Compile Include="DAL\WorkInProgRepo\ProjectCommitmentSummaryRepository.cs" />
+    <Compile Include="DAL\WorkInProgRepo\ProjectPaySlipDetailsRepository.cs" />
     <Compile Include="DAL\WorkInProgRepo\WorkInProgressCompletedCostCenterwiseRepository.cs" />
     <Compile Include="DAL\WorkInProgRepo\WorkInProgressMonthlyDetailRepository.cs" />
+    <Compile Include="DAL\WorkInProgRepo\WorkInProgressMaintenanceRepository.cs" />
     <Compile Include="DBAccess\DBConnection.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
@@ -986,6 +1008,7 @@
     <Compile Include="Models\Dashboard\TopCustomersModel.cs" />
     <Compile Include="Models\CustomerDetails\PaymentInquiryModel.cs" />
     <Compile Include="Models\CustomerDetails\StandingOrderModel.cs" />
+    <Compile Include="Models\CustomerDetails\BillSmsInquiryModel.cs" />
     <Compile Include="Models\Dashboard\SolarBulkCustomersModel.cs" />
     <Compile Include="Models\Dashboard\SolarOrdinaryCustomersModel.cs" />
     <Compile Include="Models\Analysis\SolarAgeAnalysisModel.cs" />
@@ -1131,11 +1154,15 @@
     <Compile Include="Models\TrialBalance\TrialBalanceModel.cs" />
     <Compile Include="Models\UserRoleModel.cs" />
     <Compile Include="Models\Inventory\WarehouseModel.cs" />
+    <Compile Include="Models\WorkInProgress\AreaWorkInProgressModel.cs" />
     <Compile Include="Models\WorkInProgress\CostCenterWorkInProgressModel.cs" />
+    <Compile Include="Models\WorkInProgress\MaintenanceWorkInProgressModel.cs" />
     <Compile Include="Models\WorkInProgress\ProjectAgeAnalysisModel.cs" />
     <Compile Include="Models\WorkInProgress\ProjectCommitmentSummaryModel.cs" />
+    <Compile Include="Models\WorkInProgress\ProjectPaySlipDetailsModel.cs" />
     <Compile Include="Models\WorkInProgress\WorkInProgressCompletedCostCenterwisemodel.cs" />
     <Compile Include="Models\WorkInProgress\WorkInProgressMonthlyDetailModel.cs" />
+    <Compile Include="Models\WorkInProgress\WorkInProgressMaintenanceModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\Admin\Report_Parameters\IReportParameterService.cs" />
     <Compile Include="Services\Admin\Report_Parameters\ReportParameterService.cs" />
@@ -1262,6 +1289,7 @@
     <Folder Include="Views\ProvinceMaterialReqSummary\" />
     <Folder Include="Views\ProvincewiseSMCJobMaterialDetails\" />
     <Folder Include="Views\QtyOnHandReorder\" />
+    <Folder Include="Views\QuantityOnHandGradeCodewise\" />
     <Folder Include="Views\QuantityOnHandLessThanReorderLevel\" />
     <Folder Include="Views\RegionPeriodStatus\" />
     <Folder Include="Views\SawMillsMetalCrushersWeldingPlantsDetails\" />

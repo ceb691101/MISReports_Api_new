@@ -62,6 +62,38 @@ namespace MISReports_Api.Controllers
             }
         }
 
+        [HttpGet]
+        [Route("pucsl/solarJournalsRetailFormat2/billcycles")]
+        public IHttpActionResult GetSolarJournalsRetailFormat2BillCycles()
+        {
+            try
+            {
+                return Ok(JObject.FromObject(new { data = new SolarJournalsRetailFormat2Dao().GetBillCycles(), errorMessage = (string)null }));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "Cannot retrieve Solar Journals - Retail (Format 2) bill cycles.");
+                return Content(System.Net.HttpStatusCode.InternalServerError, new { data = (object)null, errorMessage = "Cannot retrieve bill cycles. Please try again." });
+            }
+        }
+
+        [HttpPost]
+        [Route("pucsl/solarJournalsRetailFormat2")]
+        public IHttpActionResult GetSolarJournalsRetailFormat2([FromBody] SolarJournalsRetailFormat2Request request)
+        {
+            try
+            {
+                SolarJournalsRetailFormat2Dao.ValidateRequest(request);
+                var report = new SolarJournalsRetailFormat2Dao().GetReport(request);
+                return Ok(JObject.FromObject(new { data = report, errorMessage = (string)null }));
+            }
+            catch (ArgumentException ex) { return BadRequest(ex.Message); }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "Cannot retrieve Solar Journals - Retail (Format 2) report.");
+                return Content(System.Net.HttpStatusCode.InternalServerError, new { data = (object)null, errorMessage = "Cannot retrieve Solar Journals - Retail (Format 2) report. Please try again." });
+            }
+        }
 
         // ================================================================
         //  POST  pucsl/solarConnections

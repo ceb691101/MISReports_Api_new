@@ -47,6 +47,9 @@ namespace MISReports_Api.Models.PUCSLReports.PUCSLSolarConnection
 
         // --- Paid Amount (sum of all kwh_sales: ordinary + bulk) ---
         public decimal PaidAmount { get; set; }
+        public decimal JournalAmount { get; set; }
+        public decimal JournalUnits { get; set; }
+        public int JournalEntriesWithoutRate { get; set; }
 
         // Internal / error
         public string ErrorMessage { get; set; }
