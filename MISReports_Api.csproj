@@ -466,6 +466,7 @@
     <Compile Include="Controllers\SMC\RegionSMCAllPIVController.cs" />
     <Compile Include="Controllers\SMC\SawMillsMetalCrushersWeldingPlantsDetailsController.cs" />
     <Compile Include="Controllers\SMC\SMCAllApplicationController.cs" />
+    <Compile Include="Controllers\SMC- Management Information\SMCConnectionSummaryController.cs" />
     <Compile Include="Controllers\SMC- Management Information\SMCJobProgressController.cs" />
     <Compile Include="Controllers\SMC- Management Information\SMCLineDetailsByProvinceController.cs" />
     <Compile Include="Controllers\SMC\SMCMatDetailsController.cs" />
@@ -721,6 +722,7 @@
     <Compile Include="DAL\SMC\RegionSMCAllPIVDAL.cs" />
     <Compile Include="DAL\SMC\SawMillsMetalCrushersWeldingPlantsDetailsDAL.cs" />
     <Compile Include="DAL\SMC\SMCAllApplicationDAL.cs" />
+    <Compile Include="DAL\SMC- Management Information\SMCConnectionSummaryDAL.cs" />
     <Compile Include="DAL\SMC- Management Information\SMCJobProgressDAL.cs" />
     <Compile Include="DAL\General\MeterReadingCompletionStatusDao.cs" />
     <Compile Include="DAL\General\SecurityDepositInterestDao.cs" />
@@ -854,6 +856,7 @@
     <Compile Include="Models\SMC\RegionSMCAllPIVModel.cs" />
     <Compile Include="Models\SMC\SawMillsMetalCrushersWeldingPlantsDetailsModel.cs" />
     <Compile Include="Models\SMC\SMCAllApplicationModel.cs" />
+    <Compile Include="Models\SMC- Management Information\SMCConnectionSummaryModel.cs" />
     <Compile Include="Models\SMC- Management Information\SMCJobProgressModel.cs" />
     <Compile Include="Models\General\MeterReadingCompletionStatusModel.cs" />
     <Compile Include="Models\General\SecurityDepositInterestModel.cs" />
