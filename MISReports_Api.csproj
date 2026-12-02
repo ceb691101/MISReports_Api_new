@@ -467,6 +467,7 @@
     <Compile Include="Controllers\SMC\RegionSMCAllPIVController.cs" />
     <Compile Include="Controllers\SMC\SawMillsMetalCrushersWeldingPlantsDetailsController.cs" />
     <Compile Include="Controllers\SMC\SMCAllApplicationController.cs" />
+    <Compile Include="Controllers\SMC- Management Information\SMCEstimateJobStatusController.cs" />
     <Compile Include="Controllers\SMC- Management Information\SMCJobProgressController.cs" />
     <Compile Include="Controllers\SMC- Management Information\SMCLineDetailsByProvinceController.cs" />
     <Compile Include="Controllers\SMC\SMCMatDetailsController.cs" />
@@ -562,6 +563,7 @@
     <Compile Include="Controllers\WorkInProgController\ProjectCommitmentSummaryController.cs" />
     <Compile Include="Controllers\WorkInProgController\ProjectPaySlipDetailsController.cs" />
     <Compile Include="Controllers\WorkInProgController\WorkInProgressCompletedCostCenterwiseController.cs" />
+    <Compile Include="Controllers\WorkInProgController\WorkInProgressMonthlyDetailController.cs" />
     <Compile Include="Controllers\WorkInProgController\WorkInProgressMaintenanceController.cs" />
     <Compile Include="DAL\Admin\ReportCategory\ReportCategoryRepository.cs" />
     <Compile Include="DAL\Admin\Report_Entry\ReportEntryRepository.cs" />
@@ -725,6 +727,7 @@
     <Compile Include="DAL\SMC\RegionSMCAllPIVDAL.cs" />
     <Compile Include="DAL\SMC\SawMillsMetalCrushersWeldingPlantsDetailsDAL.cs" />
     <Compile Include="DAL\SMC\SMCAllApplicationDAL.cs" />
+    <Compile Include="DAL\SMC- Management Information\SMCEstimateJobStatusDAL.cs" />
     <Compile Include="DAL\SMC- Management Information\SMCJobProgressDAL.cs" />
     <Compile Include="DAL\General\MeterReadingCompletionStatusDao.cs" />
     <Compile Include="DAL\General\SecurityDepositInterestDao.cs" />
@@ -859,6 +862,7 @@
     <Compile Include="Models\SMC\RegionSMCAllPIVModel.cs" />
     <Compile Include="Models\SMC\SawMillsMetalCrushersWeldingPlantsDetailsModel.cs" />
     <Compile Include="Models\SMC\SMCAllApplicationModel.cs" />
+    <Compile Include="Models\SMC- Management Information\SMCEstimateJobStatusModel.cs" />
     <Compile Include="Models\SMC- Management Information\SMCJobProgressModel.cs" />
     <Compile Include="Models\General\MeterReadingCompletionStatusModel.cs" />
     <Compile Include="Models\General\SecurityDepositInterestModel.cs" />
@@ -977,6 +981,7 @@
     <Compile Include="DAL\WorkInProgRepo\ProjectCommitmentSummaryRepository.cs" />
     <Compile Include="DAL\WorkInProgRepo\ProjectPaySlipDetailsRepository.cs" />
     <Compile Include="DAL\WorkInProgRepo\WorkInProgressCompletedCostCenterwiseRepository.cs" />
+    <Compile Include="DAL\WorkInProgRepo\WorkInProgressMonthlyDetailRepository.cs" />
     <Compile Include="DAL\WorkInProgRepo\WorkInProgressMaintenanceRepository.cs" />
     <Compile Include="DBAccess\DBConnection.cs" />
     <Compile Include="Global.asax.cs">
@@ -1156,6 +1161,7 @@
     <Compile Include="Models\WorkInProgress\ProjectCommitmentSummaryModel.cs" />
     <Compile Include="Models\WorkInProgress\ProjectPaySlipDetailsModel.cs" />
     <Compile Include="Models\WorkInProgress\WorkInProgressCompletedCostCenterwisemodel.cs" />
+    <Compile Include="Models\WorkInProgress\WorkInProgressMonthlyDetailModel.cs" />
     <Compile Include="Models\WorkInProgress\WorkInProgressMaintenanceModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\Admin\Report_Parameters\IReportParameterService.cs" />
