@@ -372,6 +372,7 @@
     <Compile Include="Controllers\Cash Book\ChequeSummaryController.cs" />
     <Compile Include="Controllers\Cash Book\ChqDetailsExpRegionController.cs" />
     <Compile Include="Controllers\Cash Book\CurrentAcctBalCCController.cs" />
+    <Compile Include="Controllers\Cash Book\CCSupplierMasterController.cs" />
     <Compile Include="Controllers\Cash Book\DocumentInquiryController.cs" />
     <Compile Include="Controllers\Cash Book\InquiryCashBookUnpostedCancelController.cs" />
     <Compile Include="Controllers\Cash Book\PriceVaController.cs" />
@@ -469,6 +470,7 @@
     <Compile Include="Controllers\SMC\SMCAllApplicationController.cs" />
     <Compile Include="Controllers\SMC- Management Information\SMCEstimateJobStatusController.cs" />
     <Compile Include="Controllers\SMC- Management Information\SMCJobProgressController.cs" />
+    <Compile Include="Controllers\SMC- Management Information\RegionConnectionSummaryController.cs" />
     <Compile Include="Controllers\SMC- Management Information\SMCLineDetailsByProvinceController.cs" />
     <Compile Include="Controllers\SMC\SMCMatDetailsController.cs" />
     <Compile Include="Controllers\SolarJobs\CcApplicationController.cs" />
@@ -611,6 +613,7 @@
     <Compile Include="DAL\Cash Book\ChequeDetailWPDAL.cs" />
     <Compile Include="DAL\Cash Book\ChequeSummaryDAL.cs" />
     <Compile Include="DAL\Cash Book\CurrentAcctBalCCDAL.cs" />
+    <Compile Include="DAL\Cash Book\CCSupplierMasterDAL.cs" />
     <Compile Include="DAL\Cash Book\DocumentInquiryRepository.cs" />
     <Compile Include="DAL\Cash Book\PriceVaDAL.cs" />
     <Compile Include="DAL\Cash Book\PriceVaWHDAL.cs" />
@@ -730,6 +733,7 @@
     <Compile Include="DAL\SMC\SMCAllApplicationDAL.cs" />
     <Compile Include="DAL\SMC- Management Information\SMCEstimateJobStatusDAL.cs" />
     <Compile Include="DAL\SMC- Management Information\SMCJobProgressDAL.cs" />
+    <Compile Include="DAL\SMC- Management Information\RegionConnectionSummaryDAL.cs" />
     <Compile Include="DAL\General\MeterReadingCompletionStatusDao.cs" />
     <Compile Include="DAL\General\SecurityDepositInterestDao.cs" />
     <Compile Include="DAL\SMC- Management Information\SMCLineDetailsByProvinceDAL.cs" />
@@ -773,6 +777,7 @@
     <Compile Include="Models\Cash Book\ChequeDetailWPModel.cs" />
     <Compile Include="Models\Cash Book\ChequeSummaryModel.cs" />
     <Compile Include="Models\Cash Book\CurrentAcctBalCCModel.cs" />
+    <Compile Include="Models\Cash Book\CCSupplierMasterModel.cs" />
     <Compile Include="Models\Cash Book\InquiryCashBookUnpostedCancelModel.cs" />
     <Compile Include="Models\Cash Book\PriceVaModel.cs" />
     <Compile Include="Models\Cash Book\PriceVaWHModel.cs" />
@@ -865,6 +870,7 @@
     <Compile Include="Models\SMC\SMCAllApplicationModel.cs" />
     <Compile Include="Models\SMC- Management Information\SMCEstimateJobStatusModel.cs" />
     <Compile Include="Models\SMC- Management Information\SMCJobProgressModel.cs" />
+    <Compile Include="Models\SMC- Management Information\RegionConnectionSummaryModel.cs" />
     <Compile Include="Models\General\MeterReadingCompletionStatusModel.cs" />
     <Compile Include="Models\General\SecurityDepositInterestModel.cs" />
     <Compile Include="Models\SMC- Management Information\SMCLineDetailsByProvinceModel.cs" />
