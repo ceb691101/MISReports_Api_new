@@ -381,6 +381,7 @@
     <Compile Include="Controllers\Cash Book\RegionPeriodStatusController.cs" />
     <Compile Include="Controllers\Catalog\ReportCatalogController.cs" />
     <Compile Include="Controllers\CollectionController.cs" />
+    <Compile Include="Controllers\Commercial\CommercialEstimateDetailsController.cs" />
     <Compile Include="Controllers\Common\BranchPendingDocInquiryController.cs" />
     <Compile Include="Controllers\Common\CCDocInquiryPendingController.cs" />
     <Compile Include="Controllers\Common\InquiryCashBookController.cs" />
@@ -586,6 +587,7 @@
     <Compile Include="DAL\Cash Book\ChequeDetailsInquiryDAL.cs" />
     <Compile Include="DAL\Cash Book\InquiryCashBookUnpostedCancelDAL.cs" />
     <Compile Include="DAL\Cash Book\ProvinceCashBookInquiryDAL.cs" />
+    <Compile Include="DAL\Commercial\CommercialEstimateDetailsDAL.cs" />
     <Compile Include="DAL\Common\BranchPendingDocInquiryDAL.cs" />
     <Compile Include="DAL\Common\CCDocInquiryPendingDAL.cs" />
     <Compile Include="DAL\Common\InquiryCashBookDAL.cs" />
@@ -784,6 +786,7 @@
     <Compile Include="Models\Collection\SalesAndCollectionModel .cs" />
     <Compile Include="Models\Cash Book\CashSheetModel.cs" />
     <Compile Include="Models\Collection\SuspensePaymentDetailsModel.cs" />
+    <Compile Include="Models\Commercial\CommercialEstimateDetailsModel.cs" />
     <Compile Include="Models\Common\BranchPendingDocInquiryModel.cs" />
     <Compile Include="Models\Common\CCDocInquiryPendingModel.cs" />
     <Compile Include="Models\Common\InquiryCashBookModel.cs" />
