@@ -389,6 +389,7 @@
     <Compile Include="Controllers\Common\CCDocInquiryPendingController.cs" />
     <Compile Include="Controllers\Common\PayslipInquiryController.cs" />
     <Compile Include="Controllers\Common\DocInquiryUnpostController.cs" />
+    <Compile Include="Controllers\ASDErrorFix\StatusChangeController.cs" />
     <Compile Include="Controllers\Common\InquiryCashBookController.cs" />
     <Compile Include="Controllers\Common\InquiryChequeRunController.cs" />
     <Compile Include="Controllers\Common\InquiryGeneralLedgerController.cs" />
@@ -599,6 +600,7 @@
     <Compile Include="DAL\Common\CCDocInquiryPendingDAL.cs" />
     <Compile Include="DAL\Common\PayslipInquiryDAL.cs" />
     <Compile Include="DAL\Common\DocInquiryUnpostDAL.cs" />
+    <Compile Include="DAL\ASDErrorFix\StatusChangeDAL.cs" />
     <Compile Include="DAL\Common\InquiryCashBookDAL.cs" />
     <Compile Include="DAL\Common\InquiryChequeRunDAL.cs" />
     <Compile Include="DAL\Common\InquiryGeneralLedgerDAL.cs" />
@@ -805,6 +807,7 @@
     <Compile Include="Models\Common\CCDocInquiryPendingModel.cs" />
     <Compile Include="Models\Common\PayslipInquiryModel.cs" />
     <Compile Include="Models\Common\DocInquiryUnpostModel.cs" />
+    <Compile Include="Models\ASDErrorFix\StatusChangeModels.cs" />
     <Compile Include="Models\Common\InquiryCashBookModel.cs" />
     <Compile Include="Models\Common\InquiryChequeRunModel.cs" />
     <Compile Include="Models\Common\InquiryGeneralLedgerModel.cs" />
