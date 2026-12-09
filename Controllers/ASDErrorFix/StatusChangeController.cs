@@ -152,6 +152,50 @@ namespace MISReports_Api.Controllers
             }
         }
 
+        // POST /api/asdfix/intrhmtrcfrom
+        // Body: { "asdNo": "123", "rcFrom": "45", "documentNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("intrhmtrcfrom")]
+        public IHttpActionResult ChangeIntrhmtRcFrom([FromBody] IntrhmtRcFromRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!long.TryParse(request.RcFrom?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out long rcFrom)
+                || request.RcFrom.Trim().Length > 15)
+                return Ok(Fail("RC From must be a whole number."));
+
+            if (!TryRequireCode(request.DocumentNo, "Document No", out string documentNo, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().ChangeIntrhmtRcFrom(asdNo, rcFrom, documentNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "ChangeIntrhmtRcFrom failed. asdNo={asdNo}, rcFrom={rcFrom}, docNo={docNo}, epfNo={epfNo}",
+                    request.AsdNo, request.RcFrom, request.DocumentNo, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "RC From could not be changed. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
         // POST /api/asdfix/gltrnsitgen
         // Body: { "asdNo": "123", "gen": "Y", "documentNo": "...", "epfNo": "012345" }
         [HttpPost]

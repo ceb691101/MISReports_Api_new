@@ -61,6 +61,28 @@ namespace MISReports_Api.Models
         public string UserId { get; set; }
     }
 
+    /// <summary>Request body for POST /api/asdfix/intrhmtrcfrom.</summary>
+    public class IntrhmtRcFromRequest
+    {
+        public string AsdNo { get; set; }
+        /// <summary>The new RC_FROM value (a whole number).</summary>
+        public string RcFrom { get; set; }
+        public string DocumentNo { get; set; }
+        /// <summary>EPF number of the logged-in user (stored in ASD_FIX.PFNO).</summary>
+        public string EpfNo { get; set; }
+    }
+
+    public class IntrhmtRcFromResult
+    {
+        public int AsdFixId { get; set; }
+        public int AsdNo { get; set; }
+        public long RcFrom { get; set; }
+        public string DocumentNo { get; set; }
+        public int RowsUpdated { get; set; }
+        public string PfNo { get; set; }
+        public string UserId { get; set; }
+    }
+
     /// <summary>Request body for POST /api/asdfix/gltrnsitgen.</summary>
     public class GltrnsitGenRequest
     {

@@ -173,6 +173,40 @@ UPDATE INWRHMTM SET status = :change_status
             };
         }
 
+        /// <summary>Update INTRHMT RC From: set INTRHMT.RC_FROM for one document.</summary>
+        public IntrhmtRcFromResult ChangeIntrhmtRcFrom(int asdNo, long rcFrom, string documentNo, string pfNo)
+        {
+            const string sql = "UPDATE INTRHMT SET rc_from = :rc_from WHERE doc_no = :doc_no";
+
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Document {documentNo} was not found in INTRHMT. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    using (var cmd = new OracleCommand(sql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("rc_from", OracleDbType.Int64).Value = rcFrom;
+                        cmd.Parameters.Add("doc_no", OracleDbType.Char).Value = documentNo;
+                        return cmd.ExecuteNonQuery();
+                    }
+                });
+
+            logger.Info("ASD INTRHMT rc_from change: asdNo={asdNo}, docNo={docNo}, rcFrom={rcFrom}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, documentNo, rcFrom, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new IntrhmtRcFromResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                RcFrom = rcFrom,
+                DocumentNo = documentNo,
+                RowsUpdated = audit.RowsUpdated,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
         /// <summary>Update GLTRNSIT table gen: set GLTRNSIT.GEN for one document.</summary>
         public GltrnsitGenResult ChangeGltrnsitGen(int asdNo, string gen, string documentNo, string pfNo)
         {
