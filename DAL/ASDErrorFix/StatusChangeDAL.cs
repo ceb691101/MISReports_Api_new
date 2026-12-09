@@ -13,17 +13,19 @@ namespace MISReports_Api.DAL
     }
 
     /// <summary>
-    /// ASD Error Fix - Status Change: sets STATUS on one document and records the
-    /// change in ASD_FIX, both in one transaction.
+    /// ASD Error Fix screens. Each fix runs its UPDATE and records the change in
+    /// ASD_FIX in one transaction: if either fails, nothing is saved.
+    /// The text keys in these tables are blank-padded CHAR columns, so they are bound
+    /// as OracleDbType.Char (a VARCHAR2 bind would not match the padded values).
     /// </summary>
     public class StatusChangeDAL
     {
         private static readonly NLog.Logger logger = NLog.LogManager.GetCurrentClassLogger();
 
         /// <summary>
-        /// The only tables this screen may update. A table name cannot be a bind
-        /// variable, so the SQL is chosen from this fixed list and never built from
-        /// the request text.
+        /// The only tables the Status Change screen may update. A table name cannot be
+        /// a bind variable, so the SQL is chosen from this fixed list and never built
+        /// from the request text.
         /// </summary>
         private static readonly Dictionary<string, string> UpdateSqlByTable =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -50,11 +52,106 @@ namespace MISReports_Api.DAL
             _connectionString = settings.ConnectionString;
         }
 
+        /// <summary>Status Change: UPDATE {table} SET status WHERE doc_no.</summary>
         public StatusChangeResult ChangeStatus(int asdNo, string tableName, string documentNo, int status, string pfNo)
         {
             string table = tableName.Trim().ToUpperInvariant();
             string updateSql = UpdateSqlByTable[table];
 
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Document {documentNo} was not found in {table}. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    using (var cmd = new OracleCommand(updateSql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("status", OracleDbType.Int32).Value = status;
+                        cmd.Parameters.Add("document_no", OracleDbType.Char).Value = documentNo;
+                        return cmd.ExecuteNonQuery();
+                    }
+                });
+
+            logger.Info("ASD status change: asdNo={asdNo}, table={table}, docNo={docNo}, status={status}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, table, documentNo, status, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new StatusChangeResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                TableName = table,
+                DocumentNo = documentNo,
+                Status = status,
+                RowsUpdated = audit.RowsUpdated,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
+        /// <summary>Update INWRHMTM table status: one material/cost center/warehouse/grade row.</summary>
+        public InwrhmtmStatusResult ChangeInwrhmtmStatus(int asdNo, int changeStatus, int currentStatus,
+            string materialCode, string costCenter, string warehouse, string gradeCode, string pfNo)
+        {
+            const string sql = @"
+UPDATE INWRHMTM SET status = :change_status
+ WHERE mat_cd = :mat_code
+   AND dept_id = :costcenter
+   AND wrh_cd = :ware_house
+   AND status = :current_status
+   AND grade_cd = :grade_cd";
+
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"No INWRHMTM record has material {materialCode}, cost center {costCenter}, warehouse {warehouse}, grade {gradeCode} and status {currentStatus}. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    using (var cmd = new OracleCommand(sql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("change_status", OracleDbType.Int32).Value = changeStatus;
+                        cmd.Parameters.Add("mat_code", OracleDbType.Char).Value = materialCode;
+                        cmd.Parameters.Add("costcenter", OracleDbType.Char).Value = costCenter;
+                        cmd.Parameters.Add("ware_house", OracleDbType.Char).Value = warehouse;
+                        cmd.Parameters.Add("current_status", OracleDbType.Int32).Value = currentStatus;
+                        cmd.Parameters.Add("grade_cd", OracleDbType.Char).Value = gradeCode;
+                        return cmd.ExecuteNonQuery();
+                    }
+                });
+
+            logger.Info("ASD INWRHMTM status change: asdNo={asdNo}, mat={mat}, dept={dept}, wrh={wrh}, grade={grade}, {from}->{to}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, materialCode, costCenter, warehouse, gradeCode, currentStatus, changeStatus, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new InwrhmtmStatusResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                MaterialCode = materialCode,
+                CostCenter = costCenter,
+                Warehouse = warehouse,
+                GradeCode = gradeCode,
+                CurrentStatus = currentStatus,
+                ChangeStatus = changeStatus,
+                RowsUpdated = audit.RowsUpdated,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
+        private class AsdFixAudit
+        {
+            public int AsdFixId;
+            public string UserId;
+            public int RowsUpdated;
+        }
+
+        /// <summary>
+        /// Runs one ASD fix in a transaction: looks up the user's role, runs the update
+        /// (which returns the rows it changed), and records the change in ASD_FIX.
+        /// Zero rows changed, or any error, rolls everything back.
+        /// </summary>
+        private AsdFixAudit RunWithAudit(int asdNo, string pfNo, string notFoundMessage,
+            Func<OracleConnection, OracleTransaction, int> runUpdate)
+        {
             using (var conn = new OracleConnection(_connectionString))
             {
                 conn.Open();
@@ -77,19 +174,9 @@ namespace MISReports_Api.DAL
                         if (roleId.Length > 10)
                             roleId = roleId.Substring(0, 10); // ASD_FIX.USER_ID is CHAR(10)
 
-                        int rowsUpdated;
-                        using (var cmd = new OracleCommand(updateSql, conn))
-                        {
-                            cmd.BindByName = true;
-                            cmd.Transaction = tx;
-                            cmd.Parameters.Add("status", OracleDbType.Int32).Value = status;
-                            // doc_no is a blank-padded CHAR column: a CHAR bind compares with padding
-                            // (like a literal in SQL Developer); a VARCHAR2 bind would match nothing.
-                            cmd.Parameters.Add("document_no", OracleDbType.Char).Value = documentNo;
-                            rowsUpdated = cmd.ExecuteNonQuery();
-                        }
+                        int rowsUpdated = runUpdate(conn, tx);
                         if (rowsUpdated == 0)
-                            throw new StatusChangeException($"Document {documentNo} was not found in {table}. Nothing was changed.");
+                            throw new StatusChangeException(notFoundMessage);
 
                         int asdFixId;
                         using (var cmd = new OracleCommand("SELECT NVL(MAX(asd_fix_id), 0) + 1 FROM asd_fix", conn))
@@ -112,21 +199,7 @@ VALUES (:asd_fix_id, :asd_no, :pfno, :user_id, SYSDATE)", conn))
                         }
 
                         tx.Commit();
-
-                        logger.Info("ASD status change: asdNo={asdNo}, table={table}, docNo={docNo}, status={status}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
-                            asdNo, table, documentNo, status, rowsUpdated, pfNo, roleId, asdFixId);
-
-                        return new StatusChangeResult
-                        {
-                            AsdFixId = asdFixId,
-                            AsdNo = asdNo,
-                            TableName = table,
-                            DocumentNo = documentNo,
-                            Status = status,
-                            RowsUpdated = rowsUpdated,
-                            PfNo = pfNo,
-                            UserId = roleId,
-                        };
+                        return new AsdFixAudit { AsdFixId = asdFixId, UserId = roleId, RowsUpdated = rowsUpdated };
                     }
                     catch
                     {

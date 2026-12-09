@@ -28,26 +28,20 @@ namespace MISReports_Api.Controllers
             if (request == null)
                 return Ok(Fail("Request body is required."));
 
-            if (!int.TryParse(request.AsdNo?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int asdNo)
-                || asdNo < 1 || asdNo > 999999)
-                return Ok(Fail("ASD No. must be a whole number from 1 to 999999."));
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
 
             if (!StatusChangeDAL.IsAllowedTable(request.TableName))
                 return Ok(Fail("Choose a table from the list: " + string.Join(", ", StatusChangeDAL.AllowedTables) + "."));
 
-            string documentNo = request.DocumentNo?.Trim();
-            if (string.IsNullOrEmpty(documentNo))
-                return Ok(Fail("Document No is required."));
-            if (documentNo.Length > 30)
-                return Ok(Fail("Document No is too long (30 characters at most)."));
+            if (!TryRequireCode(request.DocumentNo, "Document No", out string documentNo, out error))
+                return Ok(Fail(error));
 
-            if (!int.TryParse(request.Status?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int status)
-                || status < 0 || status > 9)
-                return Ok(Fail("Change Status must be a number from 0 to 9."));
+            if (!TryParseStatus(request.Status, "Change Status", out int status, out error))
+                return Ok(Fail(error));
 
-            string epfNo = request.EpfNo?.Trim();
-            if (string.IsNullOrEmpty(epfNo) || epfNo.Length > 6)
-                return Ok(Fail("Your EPF number is missing. Sign in again and retry."));
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
 
             try
             {
@@ -62,15 +56,107 @@ namespace MISReports_Api.Controllers
             {
                 logger.Error(ex, "ChangeStatus failed. asdNo={asdNo}, table={table}, docNo={docNo}, status={status}, epfNo={epfNo}",
                     request.AsdNo, request.TableName, request.DocumentNo, request.Status, request.EpfNo);
-                return Ok(new
-                {
-                    data = (object)null,
-                    errorMessage = "The status could not be changed. Nothing was saved.",
-                    errorDetails = ex.Message
-                });
+                return Ok(ServerError(ex));
             }
         }
 
+        // POST /api/asdfix/inwrhmtmstatus
+        // Body: { "asdNo": "123", "changeStatus": "2", "currentStatus": "1", "materialCode": "...",
+        //         "costCenter": "...", "warehouse": "...", "gradeCode": "NEW", "epfNo": "012345" }
+        [HttpPost]
+        [Route("inwrhmtmstatus")]
+        public IHttpActionResult ChangeInwrhmtmStatus([FromBody] InwrhmtmStatusRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryParseStatus(request.ChangeStatus, "Change Status", out int changeStatus, out error))
+                return Ok(Fail(error));
+
+            if (!TryParseStatus(request.CurrentStatus, "Current Status", out int currentStatus, out error))
+                return Ok(Fail(error));
+
+            if (changeStatus == currentStatus)
+                return Ok(Fail("Change Status is the same as Current Status. Nothing to change."));
+
+            if (!TryRequireCode(request.MaterialCode, "Material Code", out string materialCode, out error)
+                || !TryRequireCode(request.CostCenter, "Cost Center", out string costCenter, out error)
+                || !TryRequireCode(request.Warehouse, "Warehouse", out string warehouse, out error)
+                || !TryRequireCode(request.GradeCode, "Grade Code", out string gradeCode, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().ChangeInwrhmtmStatus(asdNo, changeStatus, currentStatus,
+                    materialCode, costCenter, warehouse, gradeCode, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "ChangeInwrhmtmStatus failed. asdNo={asdNo}, mat={mat}, dept={dept}, wrh={wrh}, grade={grade}, current={current}, change={change}, epfNo={epfNo}",
+                    request.AsdNo, request.MaterialCode, request.CostCenter, request.Warehouse, request.GradeCode,
+                    request.CurrentStatus, request.ChangeStatus, request.EpfNo);
+                return Ok(ServerError(ex));
+            }
+        }
+
+        private static bool TryParseAsdNo(string value, out int asdNo, out string error)
+        {
+            error = null;
+            if (int.TryParse(value?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out asdNo)
+                && asdNo >= 1 && asdNo <= 999999)
+                return true;
+            error = "ASD No. must be a whole number from 1 to 999999.";
+            return false;
+        }
+
+        private static bool TryParseStatus(string value, string fieldName, out int status, out string error)
+        {
+            error = null;
+            if (int.TryParse(value?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out status)
+                && status >= 0 && status <= 9)
+                return true;
+            error = $"{fieldName} must be a number from 0 to 9.";
+            return false;
+        }
+
+        private static bool TryRequireCode(string value, string fieldName, out string code, out string error)
+        {
+            code = value?.Trim();
+            error = null;
+            if (string.IsNullOrEmpty(code))
+                error = $"{fieldName} is required.";
+            else if (code.Length > 30)
+                error = $"{fieldName} is too long (30 characters at most).";
+            return error == null;
+        }
+
+        private static bool TryRequireEpf(string value, out string epfNo, out string error)
+        {
+            epfNo = value?.Trim();
+            error = null;
+            if (string.IsNullOrEmpty(epfNo) || epfNo.Length > 6)
+                error = "Your EPF number is missing. Sign in again and retry.";
+            return error == null;
+        }
+
         private static object Fail(string message) => new { data = (object)null, errorMessage = message };
+
+        private static object ServerError(Exception ex) => new
+        {
+            data = (object)null,
+            errorMessage = "The status could not be changed. Nothing was saved.",
+            errorDetails = ex.Message
+        };
     }
 }

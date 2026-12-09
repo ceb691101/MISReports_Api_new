@@ -22,4 +22,33 @@ namespace MISReports_Api.Models
         public string PfNo { get; set; }
         public string UserId { get; set; }
     }
+
+    /// <summary>Request body for POST /api/asdfix/inwrhmtmstatus.</summary>
+    public class InwrhmtmStatusRequest
+    {
+        public string AsdNo { get; set; }
+        public string ChangeStatus { get; set; }
+        public string CurrentStatus { get; set; }
+        public string MaterialCode { get; set; }
+        public string CostCenter { get; set; }
+        public string Warehouse { get; set; }
+        public string GradeCode { get; set; }
+        /// <summary>EPF number of the logged-in user (stored in ASD_FIX.PFNO).</summary>
+        public string EpfNo { get; set; }
+    }
+
+    public class InwrhmtmStatusResult
+    {
+        public int AsdFixId { get; set; }
+        public int AsdNo { get; set; }
+        public string MaterialCode { get; set; }
+        public string CostCenter { get; set; }
+        public string Warehouse { get; set; }
+        public string GradeCode { get; set; }
+        public int CurrentStatus { get; set; }
+        public int ChangeStatus { get; set; }
+        public int RowsUpdated { get; set; }
+        public string PfNo { get; set; }
+        public string UserId { get; set; }
+    }
 }
