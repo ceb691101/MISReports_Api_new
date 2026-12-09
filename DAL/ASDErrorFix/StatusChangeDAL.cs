@@ -241,6 +241,43 @@ UPDATE INWRHMTM SET status = :change_status
             };
         }
 
+        /// <summary>Update INTRHMT table sub account and exp code: set EXP_CD and SUB_AC for one document.</summary>
+        public IntrhmtExpSubAcResult ChangeIntrhmtExpSubAc(int asdNo, string expCode, string subAccount, string documentNo, string pfNo)
+        {
+            const string sql = "UPDATE INTRHMT SET exp_cd = :exp_cd, sub_ac = :sub_ac WHERE doc_no = :doc_no";
+
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Document {documentNo} was not found in INTRHMT. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    using (var cmd = new OracleCommand(sql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("exp_cd", OracleDbType.Varchar2).Value = expCode;
+                        cmd.Parameters.Add("sub_ac", OracleDbType.Varchar2).Value = subAccount;
+                        // doc_no is a blank-padded CHAR column: bind as CHAR so the comparison matches.
+                        cmd.Parameters.Add("doc_no", OracleDbType.Char).Value = documentNo;
+                        return cmd.ExecuteNonQuery();
+                    }
+                });
+
+            logger.Info("ASD INTRHMT exp/sub change: asdNo={asdNo}, docNo={docNo}, expCd={exp}, subAc={sub}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, documentNo, expCode, subAccount, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new IntrhmtExpSubAcResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                ExpCode = expCode,
+                SubAccount = subAccount,
+                DocumentNo = documentNo,
+                RowsUpdated = audit.RowsUpdated,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
         private class AsdFixAudit
         {
             public int AsdFixId;

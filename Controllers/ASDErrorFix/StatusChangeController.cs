@@ -241,6 +241,52 @@ namespace MISReports_Api.Controllers
             }
         }
 
+        // POST /api/asdfix/intrhmtexpsubac
+        // Body: { "asdNo": "123", "expCode": "...", "subAccount": "...", "documentNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("intrhmtexpsubac")]
+        public IHttpActionResult ChangeIntrhmtExpSubAc([FromBody] IntrhmtExpSubAcRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.ExpCode, "Exp Code", out string expCode, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.SubAccount, "Sub Account", out string subAccount, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.DocumentNo, "Document No", out string documentNo, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().ChangeIntrhmtExpSubAc(asdNo, expCode, subAccount, documentNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "ChangeIntrhmtExpSubAc failed. asdNo={asdNo}, expCd={exp}, subAc={sub}, docNo={docNo}, epfNo={epfNo}",
+                    request.AsdNo, request.ExpCode, request.SubAccount, request.DocumentNo, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "Exp code and sub account could not be changed. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
         private static bool TryParseAsdNo(string value, out int asdNo, out string error)
         {
             error = null;
