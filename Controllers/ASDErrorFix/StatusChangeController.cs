@@ -152,6 +152,51 @@ namespace MISReports_Api.Controllers
             }
         }
 
+        // POST /api/asdfix/gltrnsitgen
+        // Body: { "asdNo": "123", "gen": "Y", "documentNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("gltrnsitgen")]
+        public IHttpActionResult ChangeGltrnsitGen([FromBody] GltrnsitGenRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            // GLTRNSIT.GEN is CHAR(1).
+            string gen = request.Gen?.Trim();
+            if (string.IsNullOrEmpty(gen) || gen.Length != 1)
+                return Ok(Fail("Gen must be exactly one character."));
+
+            if (!TryRequireCode(request.DocumentNo, "Document No", out string documentNo, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().ChangeGltrnsitGen(asdNo, gen, documentNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "ChangeGltrnsitGen failed. asdNo={asdNo}, gen={gen}, docNo={docNo}, epfNo={epfNo}",
+                    request.AsdNo, request.Gen, request.DocumentNo, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "Gen could not be changed. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
         private static bool TryParseAsdNo(string value, out int asdNo, out string error)
         {
             error = null;

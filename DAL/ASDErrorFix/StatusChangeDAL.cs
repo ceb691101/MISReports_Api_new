@@ -173,6 +173,40 @@ UPDATE INWRHMTM SET status = :change_status
             };
         }
 
+        /// <summary>Update GLTRNSIT table gen: set GLTRNSIT.GEN for one document.</summary>
+        public GltrnsitGenResult ChangeGltrnsitGen(int asdNo, string gen, string documentNo, string pfNo)
+        {
+            const string sql = "UPDATE GLTRNSIT SET gen = :gen WHERE doc_no = :doc_no";
+
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Document {documentNo} was not found in GLTRNSIT. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    using (var cmd = new OracleCommand(sql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("gen", OracleDbType.Char).Value = gen;
+                        cmd.Parameters.Add("doc_no", OracleDbType.Char).Value = documentNo;
+                        return cmd.ExecuteNonQuery();
+                    }
+                });
+
+            logger.Info("ASD GLTRNSIT gen change: asdNo={asdNo}, docNo={docNo}, gen={gen}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, documentNo, gen, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new GltrnsitGenResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                Gen = gen,
+                DocumentNo = documentNo,
+                RowsUpdated = audit.RowsUpdated,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
         private class AsdFixAudit
         {
             public int AsdFixId;
