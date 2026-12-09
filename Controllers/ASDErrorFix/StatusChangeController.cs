@@ -110,6 +110,48 @@ namespace MISReports_Api.Controllers
             }
         }
 
+        // POST /api/asdfix/fifowarehouse
+        // Body: { "asdNo": "123", "costCenter": "...", "warehouse": "...", "documentNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("fifowarehouse")]
+        public IHttpActionResult ChangeFifoWarehouse([FromBody] FifoWarehouseRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.CostCenter, "Cost Center", out string costCenter, out error)
+                || !TryRequireCode(request.Warehouse, "Warehouse", out string warehouse, out error)
+                || !TryRequireCode(request.DocumentNo, "Document No", out string documentNo, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().ChangeFifoWarehouse(asdNo, costCenter, warehouse, documentNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "ChangeFifoWarehouse failed. asdNo={asdNo}, dept={dept}, wrh={wrh}, docNo={docNo}, epfNo={epfNo}",
+                    request.AsdNo, request.CostCenter, request.Warehouse, request.DocumentNo, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "The warehouse could not be changed. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
         private static bool TryParseAsdNo(string value, out int asdNo, out string error)
         {
             error = null;

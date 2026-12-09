@@ -137,6 +137,42 @@ UPDATE INWRHMTM SET status = :change_status
             };
         }
 
+        /// <summary>Change FIFO warehouse code: set INISSDMT.WRH_CD for one document of a cost center.</summary>
+        public FifoWarehouseResult ChangeFifoWarehouse(int asdNo, string costCenter, string warehouse, string documentNo, string pfNo)
+        {
+            const string sql = "UPDATE INISSDMT SET wrh_cd = :warehouse WHERE dept_id = :costcenter AND doc_no = :document_no";
+
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Document {documentNo} was not found in INISSDMT for cost center {costCenter}. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    using (var cmd = new OracleCommand(sql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("warehouse", OracleDbType.Char).Value = warehouse;
+                        cmd.Parameters.Add("costcenter", OracleDbType.Char).Value = costCenter;
+                        cmd.Parameters.Add("document_no", OracleDbType.Char).Value = documentNo;
+                        return cmd.ExecuteNonQuery();
+                    }
+                });
+
+            logger.Info("ASD FIFO warehouse change: asdNo={asdNo}, dept={dept}, docNo={docNo}, wrh={wrh}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, costCenter, documentNo, warehouse, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new FifoWarehouseResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                CostCenter = costCenter,
+                Warehouse = warehouse,
+                DocumentNo = documentNo,
+                RowsUpdated = audit.RowsUpdated,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
         private class AsdFixAudit
         {
             public int AsdFixId;

@@ -37,6 +37,30 @@ namespace MISReports_Api.Models
         public string EpfNo { get; set; }
     }
 
+    /// <summary>Request body for POST /api/asdfix/fifowarehouse.</summary>
+    public class FifoWarehouseRequest
+    {
+        public string AsdNo { get; set; }
+        public string CostCenter { get; set; }
+        /// <summary>The new warehouse code to set on the document.</summary>
+        public string Warehouse { get; set; }
+        public string DocumentNo { get; set; }
+        /// <summary>EPF number of the logged-in user (stored in ASD_FIX.PFNO).</summary>
+        public string EpfNo { get; set; }
+    }
+
+    public class FifoWarehouseResult
+    {
+        public int AsdFixId { get; set; }
+        public int AsdNo { get; set; }
+        public string CostCenter { get; set; }
+        public string Warehouse { get; set; }
+        public string DocumentNo { get; set; }
+        public int RowsUpdated { get; set; }
+        public string PfNo { get; set; }
+        public string UserId { get; set; }
+    }
+
     public class InwrhmtmStatusResult
     {
         public int AsdFixId { get; set; }
