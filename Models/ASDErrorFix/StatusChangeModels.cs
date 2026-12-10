@@ -22,4 +22,151 @@ namespace MISReports_Api.Models
         public string PfNo { get; set; }
         public string UserId { get; set; }
     }
+
+    /// <summary>Request body for POST /api/asdfix/inwrhmtmstatus.</summary>
+    public class InwrhmtmStatusRequest
+    {
+        public string AsdNo { get; set; }
+        public string ChangeStatus { get; set; }
+        public string MaterialCode { get; set; }
+        public string CostCenter { get; set; }
+        public string Warehouse { get; set; }
+        public string GradeCode { get; set; }
+        /// <summary>EPF number of the logged-in user (stored in ASD_FIX.PFNO).</summary>
+        public string EpfNo { get; set; }
+    }
+
+    /// <summary>Request body for POST /api/asdfix/fifowarehouse.</summary>
+    public class FifoWarehouseRequest
+    {
+        public string AsdNo { get; set; }
+        /// <summary>The new warehouse code to set on the document.</summary>
+        public string Warehouse { get; set; }
+        public string DocumentNo { get; set; }
+        /// <summary>EPF number of the logged-in user (stored in ASD_FIX.PFNO).</summary>
+        public string EpfNo { get; set; }
+    }
+
+    public class FifoWarehouseResult
+    {
+        public int AsdFixId { get; set; }
+        public int AsdNo { get; set; }
+        public string Warehouse { get; set; }
+        public string DocumentNo { get; set; }
+        public int RowsUpdated { get; set; }
+        public string PfNo { get; set; }
+        public string UserId { get; set; }
+    }
+
+    /// <summary>Request body for POST /api/asdfix/intrhmtrcfrom.</summary>
+    public class IntrhmtRcFromRequest
+    {
+        public string AsdNo { get; set; }
+        /// <summary>The new RC_FROM value (a whole number).</summary>
+        public string RcFrom { get; set; }
+        public string DocumentNo { get; set; }
+        /// <summary>EPF number of the logged-in user (stored in ASD_FIX.PFNO).</summary>
+        public string EpfNo { get; set; }
+    }
+
+    public class IntrhmtRcFromResult
+    {
+        public int AsdFixId { get; set; }
+        public int AsdNo { get; set; }
+        public long RcFrom { get; set; }
+        public string DocumentNo { get; set; }
+        public int RowsUpdated { get; set; }
+        public string PfNo { get; set; }
+        public string UserId { get; set; }
+    }
+
+    /// <summary>Request body for POST /api/asdfix/gltrnsitgen.</summary>
+    public class GltrnsitGenRequest
+    {
+        public string AsdNo { get; set; }
+        /// <summary>The new GEN value (GLTRNSIT.GEN is CHAR(1)).</summary>
+        public string Gen { get; set; }
+        public string DocumentNo { get; set; }
+        /// <summary>EPF number of the logged-in user (stored in ASD_FIX.PFNO).</summary>
+        public string EpfNo { get; set; }
+    }
+
+    public class GltrnsitGenResult
+    {
+        public int AsdFixId { get; set; }
+        public int AsdNo { get; set; }
+        public string Gen { get; set; }
+        public string DocumentNo { get; set; }
+        public int RowsUpdated { get; set; }
+        public string PfNo { get; set; }
+        public string UserId { get; set; }
+    }
+
+    /// <summary>Request body for POST /api/asdfix/intrhmtexpsubac.</summary>
+    public class IntrhmtExpSubAcRequest
+    {
+        public string AsdNo { get; set; }
+        /// <summary>The new INTRHMT.EXP_CD value.</summary>
+        public string ExpCode { get; set; }
+        /// <summary>The new INTRHMT.SUB_AC value.</summary>
+        public string SubAccount { get; set; }
+        public string DocumentNo { get; set; }
+        /// <summary>EPF number of the logged-in user (stored in ASD_FIX.PFNO).</summary>
+        public string EpfNo { get; set; }
+    }
+
+    public class IntrhmtExpSubAcResult
+    {
+        public int AsdFixId { get; set; }
+        public int AsdNo { get; set; }
+        public string ExpCode { get; set; }
+        public string SubAccount { get; set; }
+        public string DocumentNo { get; set; }
+        public int RowsUpdated { get; set; }
+        public string PfNo { get; set; }
+        public string UserId { get; set; }
+    }
+
+    /// <summary>Request body for POST /api/asdfix/pctrxrevno.</summary>
+    public class PctrxRevNoRequest
+    {
+        public string AsdNo { get; set; }
+        /// <summary>PCTRXDTT or PCTRXDMT.</summary>
+        public string TableName { get; set; }
+        /// <summary>The new REV_NO value (NUMBER(20,0)).</summary>
+        public string RevisionNo { get; set; }
+        public string DocumentNo { get; set; }
+        /// <summary>SEQ_NO of the row to change (NUMBER(4,0)).</summary>
+        public string SequenceNo { get; set; }
+        /// <summary>EPF number of the logged-in user (stored in ASD_FIX.PFNO).</summary>
+        public string EpfNo { get; set; }
+    }
+
+    public class PctrxRevNoResult
+    {
+        public int AsdFixId { get; set; }
+        public int AsdNo { get; set; }
+        public string TableName { get; set; }
+        /// <summary>Sent as text: up to 20 digits is more than a JavaScript number holds exactly.</summary>
+        public string RevisionNo { get; set; }
+        public string DocumentNo { get; set; }
+        public int SequenceNo { get; set; }
+        public int RowsUpdated { get; set; }
+        public string PfNo { get; set; }
+        public string UserId { get; set; }
+    }
+
+    public class InwrhmtmStatusResult
+    {
+        public int AsdFixId { get; set; }
+        public int AsdNo { get; set; }
+        public string MaterialCode { get; set; }
+        public string CostCenter { get; set; }
+        public string Warehouse { get; set; }
+        public string GradeCode { get; set; }
+        public int ChangeStatus { get; set; }
+        public int RowsUpdated { get; set; }
+        public string PfNo { get; set; }
+        public string UserId { get; set; }
+    }
 }
