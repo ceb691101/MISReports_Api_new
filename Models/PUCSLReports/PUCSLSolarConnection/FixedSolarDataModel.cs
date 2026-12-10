@@ -5,6 +5,7 @@ namespace MISReports_Api.Models.PUCSLReports.PUCSLSolarConnection
     public class FixedSolarDataModel
     {
         // Grouping / filter identifiers
+        public string NetType { get; set; }
         public string Category { get; set; }           // tariff_cat from tariff_category
         public string Year { get; set; }               // derived from calc_cycle / bill_cycle
         public string Month { get; set; }              // derived from calc_cycle / bill_cycle

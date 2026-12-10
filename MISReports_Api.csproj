@@ -526,6 +526,7 @@
     <Compile Include="Controllers\PIV\ProvinceSetOffReportController.cs" />
     <Compile Include="Controllers\PIV\ProvinceWisePIVStampDutyController.cs" />
     <Compile Include="Controllers\PUCSLController.cs" />
+    <Compile Include="Controllers\PUCSLTestingController.cs" />
     <Compile Include="Controllers\PIV\ProvincialConsolidatedOutputVATController.cs" />
     <Compile Include="Controllers\PIV\RefundedPivController.cs" />
     <Compile Include="Controllers\PIV\RegionalPIVStampDutyController.cs" />
@@ -713,6 +714,7 @@
     <Compile Include="DAL\PUCSLReports\SolarJournalsRetailFormat2Dao.cs" />
     <Compile Include="DAL\PUCSLReports\SolarJournalsBulkSummaryDao.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\SolarJournalTotalsDao.cs" />
+    <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\SolarJournalTotalsTestingDao.cs" />
     <Compile Include="DAL\ReportParamFlagsRepository.cs" />
     <Compile Include="DAL\Shared\ArrearsPositionbillcycleDao.cs" />
     <Compile Include="DAL\Shared\CalcCycleFromAreaDao.cs" />
@@ -924,11 +926,13 @@
     <Compile Include="DAL\PIV\ProvinceSetOffReportRepository.cs" />
     <Compile Include="DAL\PIV\ProvinceWisePIVStampDutyRepository.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\FixedSolarDataDao.cs" />
+    <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\FixedSolarDataTestingDao.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\NetMeteringDao.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\RawDataForSolarDao.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\SolarDataUNTCalculationDao.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\TotalSolarCustomersDao.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\VariableSolarDataDao.cs" />
+    <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\VariableSolarDataTestingDao.cs" />
     <Compile Include="DAL\RepRoleReport\RepRoleReportRepository.cs" />
     <Compile Include="DAL\Shared\BillCycleFromAreaDao.cs" />
     <Compile Include="DAL\PIV\ProvincialConsolidatedOutputVATRepository.cs" />
@@ -1129,6 +1133,7 @@
     <Compile Include="Models\PIV\ProvinceSetOffModel.cs" />
     <Compile Include="Models\PIV\ProvinceWisePIVStampDutyModel.cs" />
     <Compile Include="Models\PUCSLReports\PUCSLSolarConnection\FixedSolarDataModel.cs" />
+    <Compile Include="Models\PUCSLReports\PUCSLSolarConnection\FixedSolarDataTestingModel.cs" />
     <Compile Include="Models\PUCSLReports\PUCSLSolarConnection\NetMeteringModel.cs" />
     <Compile Include="Models\PUCSLReports\PUCSLSolarConnection\PUCSLReportRequest.cs" />
     <Compile Include="Models\PIV\ProvincialConsolidatedOutputVATModel.cs" />
@@ -1141,6 +1146,7 @@
     <Compile Include="Models\PUCSLReports\PUCSLSolarConnection\RawDataForSolarModel.cs" />
     <Compile Include="Models\PUCSLReports\PUCSLSolarConnection\TotalSolarCustomersModel.cs" />
     <Compile Include="Models\PUCSLReports\PUCSLSolarConnection\VariableSolarDataModel.cs" />
+    <Compile Include="Models\PUCSLReports\PUCSLSolarConnection\VariableSolarDataTestingModel.cs" />
     <Compile Include="Models\RepRoleReport\RepRoleReportModel.cs" />
     <Compile Include="Models\SolarDetails\SolarBillingModel.cs" />
     <Compile Include="Models\SolarInformation\AreaBulkModel.cs" />

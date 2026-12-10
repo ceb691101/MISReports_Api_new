@@ -51,6 +51,11 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 logger.Info($"Category={request.ReportCategory}, TypeCode={request.TypeCode}, " +
                             $"BillCycle={request.BillCycle}, SolarType={request.SolarType}");
 
+                if (request.SolarType == SolarNetType.All)
+                {
+                    throw new ArgumentException("All solar types is only supported for FixedSolarData and VariableSolarData reports.");
+                }
+
                 SolarReportType reportType = MapReportType(request.ReportCategory);
 
                 // Get net_type condition based on solarType
