@@ -14,6 +14,7 @@ namespace MISReports_Api.Models.PUCSLReports.PUCSLSolarConnection
     public class VariableSolarDataModel
     {
         // Grouping / filter identifiers
+        public string NetType { get; set; }
         public string Category { get; set; }           // tariff category (D, R, I1, GP1, etc.)
         public string Year { get; set; }               // derived from calc_cycle / bill_cycle
         public string Month { get; set; }              // derived from calc_cycle / bill_cycle

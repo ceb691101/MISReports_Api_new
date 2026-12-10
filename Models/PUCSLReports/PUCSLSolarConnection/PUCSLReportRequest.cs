@@ -1,4 +1,7 @@
-﻿namespace MISReports_Api.Models.PUCSLReports.PUCSLSolarConnection
+﻿using System;
+using System.Collections.Generic;
+
+namespace MISReports_Api.Models.PUCSLReports.PUCSLSolarConnection
 {
     /// <summary>
     /// Net-metering scheme type sent from the frontend SolarType selector.
@@ -12,7 +15,8 @@
         NetMetering,
         NetAccounting,
         NetPlus,
-        NetPlusPlus
+        NetPlusPlus,
+        All
     }
 
     /// <summary>
@@ -68,5 +72,54 @@
 
         /// <summary>Net-metering scheme filter.</summary>
         public SolarNetType SolarType { get; set; }
+    }
+
+    public static class SolarNetTypeHelper
+    {
+        public static readonly SolarNetType[] AllReportSolarTypes =
+        {
+            SolarNetType.NetAccounting,
+            SolarNetType.NetPlus,
+            SolarNetType.NetPlusPlus
+        };
+
+        public static string ToDisplayName(SolarNetType solarType)
+        {
+            switch (solarType)
+            {
+                case SolarNetType.NetMetering: return "Net Metering";
+                case SolarNetType.NetAccounting: return "Net Accounting";
+                case SolarNetType.NetPlus: return "Net Plus";
+                case SolarNetType.NetPlusPlus: return "Net Plus Plus";
+                default: return solarType.ToString();
+            }
+        }
+
+        public static List<T> CollectForAllSolarTypes<T>(
+            PUCSLRequest request,
+            Func<PUCSLRequest, List<T>> fetchSingle,
+            Action<T, string> setNetType)
+        {
+            var combined = new List<T>();
+            foreach (var solarType in AllReportSolarTypes)
+            {
+                var scopedRequest = new PUCSLRequest
+                {
+                    ReportCategory = request.ReportCategory,
+                    TypeCode = request.TypeCode,
+                    BillCycle = request.BillCycle,
+                    ReportType = request.ReportType,
+                    SolarType = solarType
+                };
+                string netTypeLabel = ToDisplayName(solarType);
+                var rows = fetchSingle(scopedRequest);
+                foreach (var row in rows)
+                {
+                    setNetType(row, netTypeLabel);
+                    combined.Add(row);
+                }
+            }
+            return combined;
+        }
     }
 }

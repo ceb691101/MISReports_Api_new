@@ -18,7 +18,7 @@ namespace MISReports_Api.Controllers
     ///   "typeCode":       "C"  (prov_code or region code; omit for EntireCEB),
     ///   "billCycle":      "440",
     ///   "reportType":     "FixedSolarData" | "VariableSolarData",
-    ///   "solarType":      "NetAccounting" | "NetPlus" | "NetPlusPlus"
+    ///   "solarType":      "NetAccounting" | "NetPlus" | "NetPlusPlus" | "All"
     /// }
     /// </summary>
     [RoutePrefix("api")]
@@ -291,6 +291,11 @@ namespace MISReports_Api.Controllers
         {
             try
             {
+                if (request.SolarType == SolarNetType.All)
+                {
+                    return BadRequest("All solar types is only supported for FixedSolarData and VariableSolarData reports.");
+                }
+
                 if (!_rawDataForSolarDao.TestConnection(out string connError))
                 {
                     return Ok(JObject.FromObject(new
