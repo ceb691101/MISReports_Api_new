@@ -71,26 +71,14 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
 
         public List<VariableSolarDataTestingModel> GetVariableSolarDataTestingReport(PUCSLRequest request)
         {
-            SetPeriodFromSelectedCycle(request.BillCycle);
-            int selectedCycle = int.Parse(request.BillCycle);
-            var allRows = new List<VariableSolarDataTestingModel>();
-            foreach (int cycle in new[] { selectedCycle, selectedCycle - 1 })
-            {
-                var cycleRequest = new PUCSLRequest
-                {
-                    ReportCategory = request.ReportCategory, TypeCode = request.TypeCode,
-                    BillCycle = cycle.ToString(), ReportType = request.ReportType, SolarType = request.SolarType
-                };
-                var rows = GetVariableSolarDataReportForCycle(cycleRequest);
-                foreach (var row in rows) row.BillCycle = cycle.ToString();
-                allRows.AddRange(rows);
-            }
-            return allRows;
+            var rows = GetVariableSolarDataReportForCycle(request);
+            foreach (var row in rows) row.BillCycle = request.BillCycle;
+            return rows;
         }
 
         private List<VariableSolarDataTestingModel> GetVariableSolarDataReportForCycle(PUCSLRequest request)
         {
-            // Each cycle (selected and previous) must use its own calendar-month filter.
+            // Restrict the query to the calendar month represented by the selected bill cycle.
             SetPeriodFromSelectedCycle(request.BillCycle);
             var results = new List<VariableSolarDataTestingModel>();
 
