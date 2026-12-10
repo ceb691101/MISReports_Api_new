@@ -11,7 +11,8 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
     {
         internal const string UnclassifiedTariff = SolarJournalsRetailFormat2Dao.UnclassifiedTariff;
 
-        public static Dictionary<string, (decimal Amount, decimal Units, int EntriesWithoutRate)> GetByTariffCategory(PUCSLRequest request)
+        public static Dictionary<string, (decimal Amount, decimal Units, int EntriesWithoutRate)> GetByTariffCategory(
+            PUCSLRequest request, bool fixedSchemeOnly = false)
         {
             var journalsRequest = new SolarJournalsRetailFormat2Request
             {
@@ -23,11 +24,11 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
             };
 
             var totals = new Dictionary<string, (decimal Amount, decimal Units, int EntriesWithoutRate)>(StringComparer.OrdinalIgnoreCase);
-            var retail = new SolarJournalsRetailFormat2Dao().GetReport(journalsRequest);
+            var retail = new SolarJournalsRetailFormat2Dao().GetReport(journalsRequest, fixedSchemeOnly);
             foreach (var row in retail.Rows)
                 Add(totals, row.TariffCategory, row);
 
-            var bulk = new SolarJournalsBulkSummaryDao().GetReport(journalsRequest);
+            var bulk = new SolarJournalsBulkSummaryDao().GetReport(journalsRequest, fixedSchemeOnly);
             if (bulk.Rows.Count == 0)
                 return totals;
 

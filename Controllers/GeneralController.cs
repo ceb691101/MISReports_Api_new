@@ -4,7 +4,6 @@ using MISReports_Api.DAL.General.SecurityDepositContractDemandBulk;
 using MISReports_Api.DAL.General.ListOfGovernmentAccounts;
 using MISReports_Api.DAL.General.ListingOfCustomer;
 using MISReports_Api.DAL.General.ArrearsPosition;
-using MISReports_Api.DAL.General;
 using MISReports_Api.DAL.Dashboard;
 using MISReports_Api.DAL.Shared;
 using MISReports_Api.DAL;

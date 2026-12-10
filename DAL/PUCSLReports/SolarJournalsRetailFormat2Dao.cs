@@ -56,6 +56,11 @@ namespace MISReports_Api.DAL.PUCSLReports
 
         public SolarJournalsRetailFormat2Response GetReport(SolarJournalsRetailFormat2Request request)
         {
+            return GetReport(request, fixedSchemeOnly: false);
+        }
+
+        internal SolarJournalsRetailFormat2Response GetReport(SolarJournalsRetailFormat2Request request, bool fixedSchemeOnly)
+        {
             ValidateRequest(request);
             int cycle = int.Parse(request.BillCycle);
             var period = GetYearMonth(cycle);
@@ -76,23 +81,23 @@ namespace MISReports_Api.DAL.PUCSLReports
                     }
                 }
 
-                var credits = GetCredits(connection, request, cycle);
+                var credits = GetCredits(connection, request, cycle, fixedSchemeOnly);
                 if (credits.Count == 0)
                     return result;
 
-                var solarRows = GetBillingRows(connection, cycle, credits.Select(row => row.Account), true)
+                var solarRows = GetBillingRows(connection, cycle, credits.Select(row => row.Account), solar: true, fixedSchemeOnly: fixedSchemeOnly)
                     .ToLookup(row => row.Account);
                 var tariffs = GetRetailTariffs(connection, rows);
                 var fallbackAccounts = credits
-                    .Where(credit => FindTariff(solarRows, credit, tariffs) == null)
+                    .Where(credit => FindTariff(solarRows, credit, tariffs, fixedSchemeOnly) == null)
                     .Select(credit => credit.Account);
                 var billingRows = GetBillingRows(connection, cycle, fallbackAccounts, false)
                     .ToLookup(row => row.Account);
 
                 foreach (var credit in credits)
                 {
-                    string category = FindTariff(solarRows, credit, tariffs)
-                        ?? FindTariff(billingRows, credit, tariffs)
+                    string category = FindTariff(solarRows, credit, tariffs, fixedSchemeOnly)
+                        ?? FindTariff(billingRows, credit, tariffs, fixedSchemeOnly)
                         ?? UnclassifiedTariff;
                     if (!rows.TryGetValue(category, out var row))
                     {
@@ -105,7 +110,7 @@ namespace MISReports_Api.DAL.PUCSLReports
                     row.TransactionAmount = (row.TransactionAmount ?? 0m) + amount;
                     result.TotalTransactionAmount += amount;
 
-                    var rates = GetAccountRows(solarRows, credit)
+                    var rates = GetAccountRows(solarRows, credit, fixedSchemeOnly)
                         .Where(item => MatchesRetailSolarType(item.NetType, request.SolarType))
                         .Select(item => item.Rate).Distinct().ToArray();
                     if (rates.Length == 1 && rates[0].GetValueOrDefault() > 0m)
@@ -124,7 +129,8 @@ namespace MISReports_Api.DAL.PUCSLReports
             return result;
         }
 
-        private static List<RetailCredit> GetCredits(OleDbConnection connection, SolarJournalsRetailFormat2Request request, int cycle)
+        private static List<RetailCredit> GetCredits(OleDbConnection connection, SolarJournalsRetailFormat2Request request,
+            int cycle, bool fixedSchemeOnly)
         {
             string locationFilter = request.ReportCategory == "Province"
                 ? " AND a.prov_code = ?"
@@ -135,8 +141,14 @@ namespace MISReports_Api.DAL.PUCSLReports
                 WHERE p.bill_cycle = ? AND p.transac_code = ? AND p.crdt_code = 'C'
                   AND a.area_code = p.area_code
                   AND EXISTS (SELECT 1 FROM transac_types t WHERE t.transac_code = p.transac_code)";
+            // Preserve journals with no matching solar record, while excluding known variable schemes.
+            const string matchingSolarRow = @"SELECT 1 FROM netmtcons n WHERE n.acct_number = p.acct_number
+                AND n.area_code = p.area_code AND n.calc_cycle = p.bill_cycle";
+            string schemeFilter = fixedSchemeOnly ? $@"
+                  AND (NOT EXISTS ({matchingSolarRow})
+                       OR EXISTS ({matchingSolarRow} AND (n.schm NOT IN ('3') OR n.schm IS NULL)))" : string.Empty;
             var credits = new List<RetailCredit>();
-            using (var command = new OleDbCommand(sql + locationFilter + " GROUP BY 1, 2, 3", connection))
+            using (var command = new OleDbCommand(sql + locationFilter + schemeFilter + " GROUP BY 1, 2, 3", connection))
             {
                 command.CommandTimeout = 300;
                 command.Parameters.Add("billCycle", OleDbType.Integer).Value = cycle;
@@ -162,14 +174,17 @@ namespace MISReports_Api.DAL.PUCSLReports
             return credits;
         }
 
-        private static List<BillingRow> GetBillingRows(OleDbConnection connection, int cycle, IEnumerable<string> accounts, bool solar)
+        private static List<BillingRow> GetBillingRows(OleDbConnection connection, int cycle, IEnumerable<string> accounts,
+            bool solar, bool fixedSchemeOnly = false)
         {
             var rows = new List<BillingRow>();
             var keys = accounts.Where(account => account.Length > 0).Distinct().ToArray();
             const int batchSize = 200;
             string query = solar
-                ? "SELECT acct_number, area_code, tariff_code, net_type, rate FROM netmtcons WHERE calc_cycle = ?"
+                ? "SELECT n.acct_number, n.area_code, n.tariff_code, n.net_type, n.rate FROM netmtcons n WHERE n.calc_cycle = ?"
                 : "SELECT acct_number, area_code, tariff_code FROM prn_dat_1 WHERE bill_cycle = ?";
+            if (solar && fixedSchemeOnly)
+                query += " AND (n.schm NOT IN ('3') OR n.schm IS NULL)";
             for (int i = 0; i < keys.Length; i += batchSize)
             {
                 var batch = keys.Skip(i).Take(batchSize).ToArray();
@@ -230,19 +245,21 @@ namespace MISReports_Api.DAL.PUCSLReports
             return tariffs;
         }
 
-        private static string FindTariff(ILookup<string, BillingRow> lookup, RetailCredit credit, Dictionary<string, string> tariffs)
+        private static string FindTariff(ILookup<string, BillingRow> lookup, RetailCredit credit,
+            Dictionary<string, string> tariffs, bool requireMatchingArea)
         {
-            var categories = GetAccountRows(lookup, credit)
+            var categories = GetAccountRows(lookup, credit, requireMatchingArea)
                 .Select(row => tariffs.TryGetValue(row.Tariff, out var category) ? category : null)
                 .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
             return categories.Length == 1 ? categories[0] : null;
         }
 
-        private static IEnumerable<BillingRow> GetAccountRows(ILookup<string, BillingRow> lookup, RetailCredit credit)
+        private static IEnumerable<BillingRow> GetAccountRows(ILookup<string, BillingRow> lookup, RetailCredit credit,
+            bool requireMatchingArea)
         {
             var candidates = lookup[credit.Account];
             var sameArea = candidates.Where(row => row.Area == credit.Area).ToArray();
-            return sameArea.Length > 0 ? sameArea : candidates;
+            return requireMatchingArea || sameArea.Length > 0 ? sameArea : candidates;
         }
 
         private static bool MatchesRetailSolarType(string netType, string solarType)

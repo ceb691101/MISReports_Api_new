@@ -87,7 +87,7 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 string rowMonth = bcParts.Length > 0 ? MonthNameToNumber(bcParts[0]) : monthYear;
                 string rowYear = bcParts.Length > 1 ? bcParts[1] : "";
 
-                var journalTotals = SolarJournalTotalsDao.GetByTariffCategory(request);
+                var journalTotals = SolarJournalTotalsDao.GetByTariffCategory(request, fixedSchemeOnly: true);
                 foreach (var tc in categories)
                 {
                     journalTotals.TryGetValue(tc.TariffCat, out var journals);
