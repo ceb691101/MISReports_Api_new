@@ -37,6 +37,17 @@ namespace MISReports_Api.DAL
                 ["INTRHMT"]  = "UPDATE INTRHMT SET status = :status WHERE doc_no = :document_no",
             };
 
+        /// <summary>The only tables the PCTRXDTT / PCTRXDMT revision no. screen may update.</summary>
+        private static readonly Dictionary<string, string> RevNoSqlByTable =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["PCTRXDTT"] = "UPDATE PCTRXDTT SET rev_no = :revision_no WHERE doc_no = :document_no AND seq_no = :sequence_no",
+                ["PCTRXDMT"] = "UPDATE PCTRXDMT SET rev_no = :revision_no WHERE doc_no = :document_no AND seq_no = :sequence_no",
+            };
+
+        public static bool IsAllowedRevNoTable(string tableName) =>
+            !string.IsNullOrWhiteSpace(tableName) && RevNoSqlByTable.ContainsKey(tableName.Trim());
+
         public static IReadOnlyCollection<string> AllowedTables => UpdateSqlByTable.Keys;
 
         public static bool IsAllowedTable(string tableName) =>
@@ -267,6 +278,45 @@ UPDATE INWRHMTM SET status = :change_status
                 ExpCode = expCode,
                 SubAccount = subAccount,
                 DocumentNo = documentNo,
+                RowsUpdated = audit.RowsUpdated,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
+        /// <summary>Update table PCTRXDTT / PCTRXDMT revision no.: set REV_NO for one document line.</summary>
+        public PctrxRevNoResult ChangePctrxRevNo(int asdNo, string tableName, decimal revisionNo, string documentNo, int sequenceNo, string pfNo)
+        {
+            string table = tableName.Trim().ToUpperInvariant();
+            string updateSql = RevNoSqlByTable[table];
+
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Document {documentNo} with sequence no. {sequenceNo} was not found in {table}. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    using (var cmd = new OracleCommand(updateSql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("revision_no", OracleDbType.Decimal).Value = revisionNo;
+                        cmd.Parameters.Add("document_no", OracleDbType.Char).Value = documentNo;
+                        cmd.Parameters.Add("sequence_no", OracleDbType.Int32).Value = sequenceNo;
+                        return cmd.ExecuteNonQuery();
+                    }
+                });
+
+            string revText = revisionNo.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            logger.Info("ASD PCTRX rev_no change: asdNo={asdNo}, table={table}, docNo={docNo}, seqNo={seq}, revNo={rev}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, table, documentNo, sequenceNo, revText, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new PctrxRevNoResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                TableName = table,
+                RevisionNo = revText,
+                DocumentNo = documentNo,
+                SequenceNo = sequenceNo,
                 RowsUpdated = audit.RowsUpdated,
                 PfNo = pfNo,
                 UserId = audit.UserId,

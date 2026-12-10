@@ -127,6 +127,35 @@ namespace MISReports_Api.Models
         public string UserId { get; set; }
     }
 
+    /// <summary>Request body for POST /api/asdfix/pctrxrevno.</summary>
+    public class PctrxRevNoRequest
+    {
+        public string AsdNo { get; set; }
+        /// <summary>PCTRXDTT or PCTRXDMT.</summary>
+        public string TableName { get; set; }
+        /// <summary>The new REV_NO value (NUMBER(20,0)).</summary>
+        public string RevisionNo { get; set; }
+        public string DocumentNo { get; set; }
+        /// <summary>SEQ_NO of the row to change (NUMBER(4,0)).</summary>
+        public string SequenceNo { get; set; }
+        /// <summary>EPF number of the logged-in user (stored in ASD_FIX.PFNO).</summary>
+        public string EpfNo { get; set; }
+    }
+
+    public class PctrxRevNoResult
+    {
+        public int AsdFixId { get; set; }
+        public int AsdNo { get; set; }
+        public string TableName { get; set; }
+        /// <summary>Sent as text: up to 20 digits is more than a JavaScript number holds exactly.</summary>
+        public string RevisionNo { get; set; }
+        public string DocumentNo { get; set; }
+        public int SequenceNo { get; set; }
+        public int RowsUpdated { get; set; }
+        public string PfNo { get; set; }
+        public string UserId { get; set; }
+    }
+
     public class InwrhmtmStatusResult
     {
         public int AsdFixId { get; set; }

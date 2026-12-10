@@ -280,6 +280,61 @@ namespace MISReports_Api.Controllers
             }
         }
 
+        // POST /api/asdfix/pctrxrevno
+        // Body: { "asdNo": "123", "tableName": "PCTRXDTT", "revisionNo": "2", "documentNo": "...",
+        //         "sequenceNo": "1", "epfNo": "012345" }
+        [HttpPost]
+        [Route("pctrxrevno")]
+        public IHttpActionResult ChangePctrxRevNo([FromBody] PctrxRevNoRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!StatusChangeDAL.IsAllowedRevNoTable(request.TableName))
+                return Ok(Fail("Table must be PCTRXDTT or PCTRXDMT."));
+
+            // REV_NO is NUMBER(20,0): a whole number of up to 20 digits.
+            string revText = request.RevisionNo?.Trim();
+            if (string.IsNullOrEmpty(revText) || revText.Length > 20
+                || !decimal.TryParse(revText, NumberStyles.None, CultureInfo.InvariantCulture, out decimal revisionNo))
+                return Ok(Fail("Revision No must be a whole number of up to 20 digits."));
+
+            if (!TryRequireCode(request.DocumentNo, "Document No", out string documentNo, out error))
+                return Ok(Fail(error));
+
+            // SEQ_NO is NUMBER(4,0).
+            if (!int.TryParse(request.SequenceNo?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int sequenceNo)
+                || sequenceNo > 9999)
+                return Ok(Fail("Sequence No must be a whole number from 0 to 9999."));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().ChangePctrxRevNo(asdNo, request.TableName, revisionNo, documentNo, sequenceNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "ChangePctrxRevNo failed. asdNo={asdNo}, table={table}, revNo={rev}, docNo={docNo}, seqNo={seq}, epfNo={epfNo}",
+                    request.AsdNo, request.TableName, request.RevisionNo, request.DocumentNo, request.SequenceNo, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "Revision No could not be changed. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
         private static bool TryParseAsdNo(string value, out int asdNo, out string error)
         {
             error = null;
