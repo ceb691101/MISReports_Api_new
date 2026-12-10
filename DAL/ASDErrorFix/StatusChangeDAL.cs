@@ -365,7 +365,8 @@ UPDATE INWRHMTM SET status = :change_status
                             throw new StatusChangeException(notFoundMessage);
 
                         int asdFixId;
-                        using (var cmd = new OracleCommand("SELECT NVL(MAX(asd_fix_id), 0) + 1 FROM asd_fix", conn))
+                        // From a sequence, so two fixes saved at the same moment never get the same ID.
+                        using (var cmd = new OracleCommand("SELECT asd_fix_id_seq.NEXTVAL FROM dual", conn))
                         {
                             cmd.Transaction = tx;
                             asdFixId = Convert.ToInt32(cmd.ExecuteScalar());
