@@ -89,7 +89,7 @@ namespace MISReports_Api.DAL
         }
 
         /// <summary>Update INWRHMTM table status: one material/cost center/warehouse/grade row.</summary>
-        public InwrhmtmStatusResult ChangeInwrhmtmStatus(int asdNo, int changeStatus, int currentStatus,
+        public InwrhmtmStatusResult ChangeInwrhmtmStatus(int asdNo, int changeStatus,
             string materialCode, string costCenter, string warehouse, string gradeCode, string pfNo)
         {
             const string sql = @"
@@ -97,11 +97,10 @@ UPDATE INWRHMTM SET status = :change_status
  WHERE mat_cd = :mat_code
    AND dept_id = :costcenter
    AND wrh_cd = :ware_house
-   AND status = :current_status
    AND grade_cd = :grade_cd";
 
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
-                $"No INWRHMTM record has material {materialCode}, cost center {costCenter}, warehouse {warehouse}, grade {gradeCode} and status {currentStatus}. Nothing was changed.",
+                $"No INWRHMTM record has material {materialCode}, cost center {costCenter}, warehouse {warehouse} and grade {gradeCode}. Nothing was changed.",
                 (conn, tx) =>
                 {
                     using (var cmd = new OracleCommand(sql, conn))
@@ -112,14 +111,13 @@ UPDATE INWRHMTM SET status = :change_status
                         cmd.Parameters.Add("mat_code", OracleDbType.Char).Value = materialCode;
                         cmd.Parameters.Add("costcenter", OracleDbType.Char).Value = costCenter;
                         cmd.Parameters.Add("ware_house", OracleDbType.Char).Value = warehouse;
-                        cmd.Parameters.Add("current_status", OracleDbType.Int32).Value = currentStatus;
                         cmd.Parameters.Add("grade_cd", OracleDbType.Char).Value = gradeCode;
                         return cmd.ExecuteNonQuery();
                     }
                 });
 
-            logger.Info("ASD INWRHMTM status change: asdNo={asdNo}, mat={mat}, dept={dept}, wrh={wrh}, grade={grade}, {from}->{to}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
-                asdNo, materialCode, costCenter, warehouse, gradeCode, currentStatus, changeStatus, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
+            logger.Info("ASD INWRHMTM status change: asdNo={asdNo}, mat={mat}, dept={dept}, wrh={wrh}, grade={grade}, status={to}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, materialCode, costCenter, warehouse, gradeCode, changeStatus, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
 
             return new InwrhmtmStatusResult
             {
@@ -129,7 +127,6 @@ UPDATE INWRHMTM SET status = :change_status
                 CostCenter = costCenter,
                 Warehouse = warehouse,
                 GradeCode = gradeCode,
-                CurrentStatus = currentStatus,
                 ChangeStatus = changeStatus,
                 RowsUpdated = audit.RowsUpdated,
                 PfNo = pfNo,
@@ -137,13 +134,13 @@ UPDATE INWRHMTM SET status = :change_status
             };
         }
 
-        /// <summary>Change FIFO warehouse code: set INISSDMT.WRH_CD for one document of a cost center.</summary>
-        public FifoWarehouseResult ChangeFifoWarehouse(int asdNo, string costCenter, string warehouse, string documentNo, string pfNo)
+        /// <summary>Change FIFO warehouse code: set INISSDMT.WRH_CD for one document.</summary>
+        public FifoWarehouseResult ChangeFifoWarehouse(int asdNo, string warehouse, string documentNo, string pfNo)
         {
-            const string sql = "UPDATE INISSDMT SET wrh_cd = :warehouse WHERE dept_id = :costcenter AND doc_no = :document_no";
+            const string sql = "UPDATE INISSDMT SET wrh_cd = :warehouse WHERE doc_no = :document_no";
 
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
-                $"Document {documentNo} was not found in INISSDMT for cost center {costCenter}. Nothing was changed.",
+                $"Document {documentNo} was not found in INISSDMT. Nothing was changed.",
                 (conn, tx) =>
                 {
                     using (var cmd = new OracleCommand(sql, conn))
@@ -151,20 +148,18 @@ UPDATE INWRHMTM SET status = :change_status
                         cmd.BindByName = true;
                         cmd.Transaction = tx;
                         cmd.Parameters.Add("warehouse", OracleDbType.Char).Value = warehouse;
-                        cmd.Parameters.Add("costcenter", OracleDbType.Char).Value = costCenter;
                         cmd.Parameters.Add("document_no", OracleDbType.Char).Value = documentNo;
                         return cmd.ExecuteNonQuery();
                     }
                 });
 
-            logger.Info("ASD FIFO warehouse change: asdNo={asdNo}, dept={dept}, docNo={docNo}, wrh={wrh}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
-                asdNo, costCenter, documentNo, warehouse, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
+            logger.Info("ASD FIFO warehouse change: asdNo={asdNo}, docNo={docNo}, wrh={wrh}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, documentNo, warehouse, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
 
             return new FifoWarehouseResult
             {
                 AsdFixId = audit.AsdFixId,
                 AsdNo = asdNo,
-                CostCenter = costCenter,
                 Warehouse = warehouse,
                 DocumentNo = documentNo,
                 RowsUpdated = audit.RowsUpdated,

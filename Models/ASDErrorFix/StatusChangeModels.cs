@@ -28,7 +28,6 @@ namespace MISReports_Api.Models
     {
         public string AsdNo { get; set; }
         public string ChangeStatus { get; set; }
-        public string CurrentStatus { get; set; }
         public string MaterialCode { get; set; }
         public string CostCenter { get; set; }
         public string Warehouse { get; set; }
@@ -41,7 +40,6 @@ namespace MISReports_Api.Models
     public class FifoWarehouseRequest
     {
         public string AsdNo { get; set; }
-        public string CostCenter { get; set; }
         /// <summary>The new warehouse code to set on the document.</summary>
         public string Warehouse { get; set; }
         public string DocumentNo { get; set; }
@@ -53,7 +51,6 @@ namespace MISReports_Api.Models
     {
         public int AsdFixId { get; set; }
         public int AsdNo { get; set; }
-        public string CostCenter { get; set; }
         public string Warehouse { get; set; }
         public string DocumentNo { get; set; }
         public int RowsUpdated { get; set; }
@@ -138,7 +135,6 @@ namespace MISReports_Api.Models
         public string CostCenter { get; set; }
         public string Warehouse { get; set; }
         public string GradeCode { get; set; }
-        public int CurrentStatus { get; set; }
         public int ChangeStatus { get; set; }
         public int RowsUpdated { get; set; }
         public string PfNo { get; set; }

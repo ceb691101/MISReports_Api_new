@@ -61,7 +61,7 @@ namespace MISReports_Api.Controllers
         }
 
         // POST /api/asdfix/inwrhmtmstatus
-        // Body: { "asdNo": "123", "changeStatus": "2", "currentStatus": "1", "materialCode": "...",
+        // Body: { "asdNo": "123", "changeStatus": "2", "materialCode": "...",
         //         "costCenter": "...", "warehouse": "...", "gradeCode": "NEW", "epfNo": "012345" }
         [HttpPost]
         [Route("inwrhmtmstatus")]
@@ -76,12 +76,6 @@ namespace MISReports_Api.Controllers
             if (!TryParseStatus(request.ChangeStatus, "Change Status", out int changeStatus, out error))
                 return Ok(Fail(error));
 
-            if (!TryParseStatus(request.CurrentStatus, "Current Status", out int currentStatus, out error))
-                return Ok(Fail(error));
-
-            if (changeStatus == currentStatus)
-                return Ok(Fail("Change Status is the same as Current Status. Nothing to change."));
-
             if (!TryRequireCode(request.MaterialCode, "Material Code", out string materialCode, out error)
                 || !TryRequireCode(request.CostCenter, "Cost Center", out string costCenter, out error)
                 || !TryRequireCode(request.Warehouse, "Warehouse", out string warehouse, out error)
@@ -93,7 +87,7 @@ namespace MISReports_Api.Controllers
 
             try
             {
-                var result = new StatusChangeDAL().ChangeInwrhmtmStatus(asdNo, changeStatus, currentStatus,
+                var result = new StatusChangeDAL().ChangeInwrhmtmStatus(asdNo, changeStatus,
                     materialCode, costCenter, warehouse, gradeCode, epfNo);
                 return Ok(new { data = result, errorMessage = (string)null });
             }
@@ -103,15 +97,15 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
-                logger.Error(ex, "ChangeInwrhmtmStatus failed. asdNo={asdNo}, mat={mat}, dept={dept}, wrh={wrh}, grade={grade}, current={current}, change={change}, epfNo={epfNo}",
+                logger.Error(ex, "ChangeInwrhmtmStatus failed. asdNo={asdNo}, mat={mat}, dept={dept}, wrh={wrh}, grade={grade}, change={change}, epfNo={epfNo}",
                     request.AsdNo, request.MaterialCode, request.CostCenter, request.Warehouse, request.GradeCode,
-                    request.CurrentStatus, request.ChangeStatus, request.EpfNo);
+                    request.ChangeStatus, request.EpfNo);
                 return Ok(ServerError(ex));
             }
         }
 
         // POST /api/asdfix/fifowarehouse
-        // Body: { "asdNo": "123", "costCenter": "...", "warehouse": "...", "documentNo": "...", "epfNo": "012345" }
+        // Body: { "asdNo": "123", "warehouse": "...", "documentNo": "...", "epfNo": "012345" }
         [HttpPost]
         [Route("fifowarehouse")]
         public IHttpActionResult ChangeFifoWarehouse([FromBody] FifoWarehouseRequest request)
@@ -122,8 +116,7 @@ namespace MISReports_Api.Controllers
             if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
                 return Ok(Fail(error));
 
-            if (!TryRequireCode(request.CostCenter, "Cost Center", out string costCenter, out error)
-                || !TryRequireCode(request.Warehouse, "Warehouse", out string warehouse, out error)
+            if (!TryRequireCode(request.Warehouse, "Warehouse", out string warehouse, out error)
                 || !TryRequireCode(request.DocumentNo, "Document No", out string documentNo, out error))
                 return Ok(Fail(error));
 
@@ -132,7 +125,7 @@ namespace MISReports_Api.Controllers
 
             try
             {
-                var result = new StatusChangeDAL().ChangeFifoWarehouse(asdNo, costCenter, warehouse, documentNo, epfNo);
+                var result = new StatusChangeDAL().ChangeFifoWarehouse(asdNo, warehouse, documentNo, epfNo);
                 return Ok(new { data = result, errorMessage = (string)null });
             }
             catch (StatusChangeException ex)
@@ -141,8 +134,8 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
-                logger.Error(ex, "ChangeFifoWarehouse failed. asdNo={asdNo}, dept={dept}, wrh={wrh}, docNo={docNo}, epfNo={epfNo}",
-                    request.AsdNo, request.CostCenter, request.Warehouse, request.DocumentNo, request.EpfNo);
+                logger.Error(ex, "ChangeFifoWarehouse failed. asdNo={asdNo}, wrh={wrh}, docNo={docNo}, epfNo={epfNo}",
+                    request.AsdNo, request.Warehouse, request.DocumentNo, request.EpfNo);
                 return Ok(new
                 {
                     data = (object)null,
