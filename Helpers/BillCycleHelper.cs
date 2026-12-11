@@ -4,11 +4,16 @@ namespace MISReports_Api.Helpers
 {
     public static class BillCycleHelper
     {
-        public static List<string> Generate24MonthYearStrings(int maxCycle) //If maxCycle = 401, it will generate month-year strings for:401, 400, 399, ..., 378
+        public static List<string> Generate24MonthYearStrings(int maxCycle)
+        {
+            return GenerateMonthYearStrings(maxCycle, 24);
+        }
+
+        public static List<string> GenerateMonthYearStrings(int maxCycle, int months)
         {
             List<string> monthYearStrings = new List<string>();
 
-            for (int i = maxCycle; i > maxCycle - 24 && i > 0; i--)
+            for (int i = maxCycle; i > maxCycle - months && i > 0; i--)
             {
                 monthYearStrings.Add(ConvertToMonthYear(i));
             }

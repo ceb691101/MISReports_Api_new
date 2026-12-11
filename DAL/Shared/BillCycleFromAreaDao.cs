@@ -69,6 +69,11 @@ namespace MISReports_Api.DAL.Shared
         //}
         public BillCycleModel GetLast24BillCycles()
         {
+            return GetBillCycles(24);
+        }
+
+        public BillCycleModel GetBillCycles(int months)
+        {
             var model = new BillCycleModel();
 
             using (var conn = _dbConnection.GetConnection(false))
@@ -130,7 +135,7 @@ namespace MISReports_Api.DAL.Shared
                         maxCycle = minCycle - 1;
                     }
                     model.MaxBillCycle = maxCycle.ToString();
-                    model.BillCycles = BillCycleHelper.Generate24MonthYearStrings(maxCycle);
+                    model.BillCycles = BillCycleHelper.GenerateMonthYearStrings(maxCycle, months);
                 }
 
                 catch (OleDbException ex)
