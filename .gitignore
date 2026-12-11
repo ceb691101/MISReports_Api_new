@@ -368,3 +368,6 @@ FodyWeavers.xsd
 target/
 *.jar
 !JasperTools/**/src/
+
+# Local database connection strings (secrets). Template: ConnectionStrings.config.example
+ConnectionStrings.config

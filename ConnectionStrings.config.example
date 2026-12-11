@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Template. Copy to ConnectionStrings.config (git-ignored) and fill in the real values from the team lead. -->
+<connectionStrings>
+		<add name="OracleTest" connectionString="DATA SOURCE=CHANGE_ME;USER ID=CHANGE_ME;Password=CHANGE_ME;" providerName="Oracle.ManagedDataAccess.Client" />
+		<add name="THQOracle" connectionString="DATA SOURCE=CHANGE_ME;USER ID=CHANGE_ME;Password=CHANGE_ME;" providerName="Oracle.ManagedDataAccess.Client" />
+
+		<!-- Updated Provider from 'Ifxoledbc.2' to 'Ifxoledbc' to resolve local driver registration error -->
+		<add name="InformixConnection" connectionString="Provider=Ifxoledbc;Password=CHANGE_ME;User ID=CHANGE_ME;Data Source=CHANGE_ME" />
+
+		<add name="InformixBulkConnection" connectionString="Provider=Ifxoledbc;Password=CHANGE_ME;User ID=CHANGE_ME;Data Source=CHANGE_ME" />
+		<add name="InformixBillingTemplate" connectionString="Provider=Ifxoledbc;Password=CHANGE_ME;User ID=CHANGE_ME;Data Source=CHANGE_ME" />
+		<add name="InformixPmntConsld" connectionString="Provider=Ifxoledbc;Password=CHANGE_ME;User ID=CHANGE_ME;Data Source=CHANGE_ME" />
+		<add name="wareHQOracle" connectionString="DATA SOURCE=CHANGE_ME;USER ID=CHANGE_ME;Password=CHANGE_ME;" providerName="Oracle.ManagedDataAccess.Client" />
+		<add name="HQOracle" connectionString="DATA SOURCE=CHANGE_ME;USER ID=CHANGE_ME;Password=CHANGE_ME;" providerName="Oracle.ManagedDataAccess.Client" />
+		<add name="InformixCreditCard" connectionString="Host=CHANGE_ME;Service=1526;Server=CHANGE_ME;Database=crdtcard;User ID=CHANGE_ME;Password=CHANGE_ME;Protocol=onsoctcp;Connection Timeout=30;" />
+		<add name="InformixBankPayment" connectionString="Provider=Ifxoledbc;Password=CHANGE_ME;User ID=CHANGE_ME;Data Source=CHANGE_ME" />
+		<add name="InformixPosPayment" connectionString="Provider=Ifxoledbc;Password=CHANGE_ME;User ID=CHANGE_ME;Data Source=CHANGE_ME" />
+		<add name="InformixStandingOrder" connectionString="Provider=Ifxoledbc;Password=CHANGE_ME;User ID=CHANGE_ME;Data Source=CHANGE_ME" />
+		<add name="InformixMrms" connectionString="Provider=Ifxoledbc;Password=CHANGE_ME;User ID=CHANGE_ME;Data Source=CHANGE_ME" />
+	</connectionStrings>
