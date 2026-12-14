@@ -540,6 +540,47 @@ namespace MISReports_Api.Controllers
             }
         }
 
+        // POST /api/asdfix/estimatestatuschange  (ASD Error Fix - SMC: Estimate Status Change)
+        // Body: { "asdNo": "123", "status": "...", "estimateNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("estimatestatuschange")]
+        public IHttpActionResult EstimateStatusChange([FromBody] EstimateStatusChangeRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.Status, "Status", out string status, out error)
+                || !TryRequireCode(request.EstimateNo, "Estimate No", out string estimateNo, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().EstimateStatusChange(asdNo, status, estimateNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "EstimateStatusChange failed. asdNo={asdNo}, estimateNo={estimateNo}, status={status}, epfNo={epfNo}",
+                    request.AsdNo, request.EstimateNo, request.Status, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "The estimate status could not be changed. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
         private static bool TryParseAsdNo(string value, out int asdNo, out string error)
         {
             error = null;

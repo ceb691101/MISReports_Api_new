@@ -546,6 +546,57 @@ UPDATE piv_detail SET status = 'D'
             };
         }
 
+        /// <summary>
+        /// ASD Error Fix - SMC, Estimate Status Change: set STATUS in DASHBOARD and PCESTHTT for one estimate.
+        /// Both updates and the ASD_FIX row are one transaction. The estimate must exist in PCESTHTT;
+        /// a missing DASHBOARD row is allowed.
+        /// </summary>
+        public EstimateStatusChangeResult EstimateStatusChange(int asdNo, string status, string estimateNo, string pfNo)
+        {
+            const string dashboardSql = "UPDATE dashboard SET status = :status WHERE estimate_no = :estimate_no";
+            const string pcesthttSql = "UPDATE pcesthtt SET status = :status WHERE estimate_no = :estimate_no";
+
+            int dashboardRows = 0;
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Estimate {estimateNo} was not found in PCESTHTT. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    using (var cmd = new OracleCommand(dashboardSql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("status", OracleDbType.Varchar2).Value = status;
+                        cmd.Parameters.Add("estimate_no", OracleDbType.Char).Value = estimateNo;
+                        dashboardRows = cmd.ExecuteNonQuery();
+                    }
+
+                    // Zero PCESTHTT rows means the estimate does not exist: RunWithAudit rolls both updates back.
+                    using (var cmd = new OracleCommand(pcesthttSql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("status", OracleDbType.Varchar2).Value = status;
+                        cmd.Parameters.Add("estimate_no", OracleDbType.Char).Value = estimateNo;
+                        return cmd.ExecuteNonQuery();
+                    }
+                });
+
+            logger.Info("ASD SMC estimate status change: asdNo={asdNo}, estimateNo={estimateNo}, status={status}, dashboardRows={dash}, pcesthttRows={pce}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, estimateNo, status, dashboardRows, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new EstimateStatusChangeResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                EstimateNo = estimateNo,
+                Status = status,
+                DashboardRowsUpdated = dashboardRows,
+                PcesthttRowsUpdated = audit.RowsUpdated,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
         private class AsdFixAudit
         {
             public int AsdFixId;
