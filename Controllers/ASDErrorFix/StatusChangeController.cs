@@ -621,6 +621,47 @@ namespace MISReports_Api.Controllers
             }
         }
 
+        // POST /api/asdfix/updateuserlevel  (ASD Error Fix - SMC: Update User Level)
+        // Body: { "asdNo": "123", "userId": "...", "level": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("updateuserlevel")]
+        public IHttpActionResult UpdateUserLevel([FromBody] UpdateUserLevelRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.UserId, "User ID", out string accountUserId, out error)
+                || !TryRequireCode(request.Level, "Level", out string level, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().UpdateUserLevel(asdNo, accountUserId, level, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "UpdateUserLevel failed. asdNo={asdNo}, userId={userId}, level={level}, epfNo={epfNo}",
+                    request.AsdNo, request.UserId, request.Level, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "The user level could not be updated. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
         private static bool TryParseAsdNo(string value, out int asdNo, out string error)
         {
             error = null;

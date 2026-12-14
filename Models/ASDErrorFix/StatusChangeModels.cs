@@ -313,6 +313,30 @@ namespace MISReports_Api.Models
         public string UserId { get; set; }
     }
 
+    /// <summary>Request body for POST /api/asdfix/updateuserlevel (ASD Error Fix - SMC).</summary>
+    public class UpdateUserLevelRequest
+    {
+        public string AsdNo { get; set; }
+        /// <summary>SAUSERM.USER_ID of the account to change.</summary>
+        public string UserId { get; set; }
+        public string Level { get; set; }
+        /// <summary>EPF number of the logged-in user (stored in ASD_FIX.PFNO).</summary>
+        public string EpfNo { get; set; }
+    }
+
+    public class UpdateUserLevelResult
+    {
+        public int AsdFixId { get; set; }
+        public int AsdNo { get; set; }
+        /// <summary>SAUSERM.USER_ID of the account that was changed.</summary>
+        public string AccountUserId { get; set; }
+        public string Level { get; set; }
+        public int RowsUpdated { get; set; }
+        public string PfNo { get; set; }
+        /// <summary>Role of the person who ran the fix (stored in ASD_FIX.USER_ID).</summary>
+        public string UserId { get; set; }
+    }
+
     public class InwrhmtmStatusResult
     {
         public int AsdFixId { get; set; }

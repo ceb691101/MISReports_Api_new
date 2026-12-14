@@ -653,6 +653,43 @@ UPDATE piv_detail SET status = 'D'
             };
         }
 
+        /// <summary>
+        /// ASD Error Fix - SMC, Update User Level: set SAUSERM.USER_LEVEL for one user,
+        /// and log the change in ASD_FIX, in one transaction.
+        /// </summary>
+        public UpdateUserLevelResult UpdateUserLevel(int asdNo, string accountUserId, string level, string pfNo)
+        {
+            const string sql = "UPDATE sauserm SET user_level = :user_level WHERE user_id = :user_id";
+
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"User {accountUserId} was not found in SAUSERM. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    using (var cmd = new OracleCommand(sql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("user_level", OracleDbType.Varchar2).Value = level;
+                        cmd.Parameters.Add("user_id", OracleDbType.Char).Value = accountUserId;
+                        return cmd.ExecuteNonQuery();
+                    }
+                });
+
+            logger.Info("ASD SMC update user level: asdNo={asdNo}, accountUserId={account}, level={level}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, accountUserId, level, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new UpdateUserLevelResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                AccountUserId = accountUserId,
+                Level = level,
+                RowsUpdated = audit.RowsUpdated,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
         private class AsdFixAudit
         {
             public int AsdFixId;
