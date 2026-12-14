@@ -702,6 +702,47 @@ namespace MISReports_Api.Controllers
             }
         }
 
+        // POST /api/asdfix/updatecategorycode  (ASD Error Fix - SMC: Update Category Code)
+        // Body: { "asdNo": "123", "categoryCode": "...", "estimateNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("updatecategorycode")]
+        public IHttpActionResult UpdateCategoryCode([FromBody] UpdateCategoryCodeRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.CategoryCode, "Category Code", out string categoryCode, out error)
+                || !TryRequireCode(request.EstimateNo, "Estimate No", out string estimateNo, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().UpdateCategoryCode(asdNo, categoryCode, estimateNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "UpdateCategoryCode failed. asdNo={asdNo}, estimateNo={estimateNo}, categoryCode={categoryCode}, epfNo={epfNo}",
+                    request.AsdNo, request.EstimateNo, request.CategoryCode, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "The category code could not be updated. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
         private static bool TryParseAsdNo(string value, out int asdNo, out string error)
         {
             error = null;

@@ -748,6 +748,43 @@ UPDATE piv_detail SET status = 'D'
             };
         }
 
+        /// <summary>
+        /// ASD Error Fix - SMC, Update Category Code: set PCESTHTT.CAT_CD for one estimate,
+        /// and log the change in ASD_FIX, in one transaction.
+        /// </summary>
+        public UpdateCategoryCodeResult UpdateCategoryCode(int asdNo, string categoryCode, string estimateNo, string pfNo)
+        {
+            const string sql = "UPDATE pcesthtt SET cat_cd = :cat_code WHERE estimate_no = :estimate_no";
+
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Estimate {estimateNo} was not found in PCESTHTT. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    using (var cmd = new OracleCommand(sql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("cat_code", OracleDbType.Varchar2).Value = categoryCode;
+                        cmd.Parameters.Add("estimate_no", OracleDbType.Char).Value = estimateNo;
+                        return cmd.ExecuteNonQuery();
+                    }
+                });
+
+            logger.Info("ASD SMC update category code: asdNo={asdNo}, estimateNo={estimateNo}, catCode={cat}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, estimateNo, categoryCode, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new UpdateCategoryCodeResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                EstimateNo = estimateNo,
+                CategoryCode = categoryCode,
+                RowsUpdated = audit.RowsUpdated,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
         private class AsdFixAudit
         {
             public int AsdFixId;
