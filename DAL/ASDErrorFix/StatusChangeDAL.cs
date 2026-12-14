@@ -690,6 +690,64 @@ UPDATE piv_detail SET status = 'D'
             };
         }
 
+        /// <summary>
+        /// ASD Error Fix - SMC, Delete Job No: delete the estimate's job (PCESTHMT row in status 22 and
+        /// its PCESTDMT rows), clear APPLICATION_REFERENCE.PROJECTNO, and set PCESTHTT back to status 33
+        /// with no project no. All four statements and the ASD_FIX row are one transaction. Nothing runs
+        /// after the PCESTHMT delete unless it found a status-22 row.
+        /// </summary>
+        public DeleteJobNoResult DeleteJobNo(int asdNo, string estimateNo, string pfNo)
+        {
+            const string pcesthmtSql = "DELETE FROM pcesthmt WHERE estimate_no = :estimate_no AND status = 22";
+            const string pcestdmtSql = "DELETE FROM pcestdmt WHERE estimate_no = :estimate_no";
+            const string appRefSql = "UPDATE application_reference SET projectno = NULL WHERE application_no = :estimate_no";
+            const string pcesthttSql = "UPDATE pcesthtt SET status = 33, project_no = NULL WHERE estimate_no = :estimate_no";
+
+            int pcestdmtRows = 0, appRefRows = 0, pcesthttRows = 0;
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Estimate {estimateNo} has no job in PCESTHMT with status 22. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    int Run(string sql)
+                    {
+                        using (var cmd = new OracleCommand(sql, conn))
+                        {
+                            cmd.BindByName = true;
+                            cmd.Transaction = tx;
+                            cmd.Parameters.Add("estimate_no", OracleDbType.Char).Value = estimateNo;
+                            return cmd.ExecuteNonQuery();
+                        }
+                    }
+
+                    int pcesthmtRows = Run(pcesthmtSql);
+
+                    // No status-22 job: stop before changing anything else, and RunWithAudit rolls back.
+                    if (pcesthmtRows == 0)
+                        return 0;
+
+                    pcestdmtRows = Run(pcestdmtSql);
+                    appRefRows = Run(appRefSql);
+                    pcesthttRows = Run(pcesthttSql);
+                    return pcesthmtRows;
+                });
+
+            logger.Info("ASD SMC delete job no: asdNo={asdNo}, estimateNo={estimateNo}, pcesthmtDeleted={hmt}, pcestdmtDeleted={dmt}, appRefUpdated={appRef}, pcesthttUpdated={htt}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, estimateNo, audit.RowsUpdated, pcestdmtRows, appRefRows, pcesthttRows, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new DeleteJobNoResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                EstimateNo = estimateNo,
+                PcesthmtRowsDeleted = audit.RowsUpdated,
+                PcestdmtRowsDeleted = pcestdmtRows,
+                ApplicationReferenceRowsUpdated = appRefRows,
+                PcesthttRowsUpdated = pcesthttRows,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
         private class AsdFixAudit
         {
             public int AsdFixId;
