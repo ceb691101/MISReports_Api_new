@@ -323,6 +323,59 @@ UPDATE INWRHMTM SET status = :change_status
             };
         }
 
+        /// <summary>
+        /// ASD Error Fix SMC, Cancel Return Cheque in PIV: set PIV_DETAIL.STATUS to 'Q' and clear
+        /// PIV_PAYMENT.STATUS for one PIV. Both updates and the ASD_FIX row are one transaction.
+        /// </summary>
+        public CancelReturnChequePivResult CancelReturnChequePiv(int asdNo, string pivNo, string pfNo)
+        {
+            const string detailSql = "UPDATE piv_detail SET status = 'Q' WHERE piv_no = :piv_no";
+            const string paymentSql = "UPDATE piv_payment SET status = NULL WHERE piv_no = :piv_no";
+
+            int paymentRows = 0;
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"PIV {pivNo} was not found in PIV_DETAIL. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    int detailRows;
+                    using (var cmd = new OracleCommand(detailSql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("piv_no", OracleDbType.Char).Value = pivNo;
+                        detailRows = cmd.ExecuteNonQuery();
+                    }
+
+                    // No PIV_DETAIL row means no such PIV: stop here, and RunWithAudit rolls back.
+                    if (detailRows == 0)
+                        return 0;
+
+                    using (var cmd = new OracleCommand(paymentSql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("piv_no", OracleDbType.Char).Value = pivNo;
+                        paymentRows = cmd.ExecuteNonQuery();
+                    }
+
+                    return detailRows;
+                });
+
+            logger.Info("ASD SMC cancel return cheque: asdNo={asdNo}, pivNo={pivNo}, detailRows={detail}, paymentRows={payment}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, pivNo, audit.RowsUpdated, paymentRows, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new CancelReturnChequePivResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                PivNo = pivNo,
+                DetailRowsUpdated = audit.RowsUpdated,
+                PaymentRowsUpdated = paymentRows,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
         private class AsdFixAudit
         {
             public int AsdFixId;
