@@ -493,6 +493,59 @@ UPDATE piv_detail SET status = 'D'
             };
         }
 
+        /// <summary>
+        /// ASD Error Fix SMC, Cancel Refund Request PIV: set PIV_DETAIL.STATUS from 'FR' back to 'P'
+        /// and delete the PIV's PIV_REFUND rows. Both statements and the ASD_FIX row are one transaction.
+        /// </summary>
+        public CancelRefundRequestPivResult CancelRefundRequestPiv(int asdNo, string pivNo, string pfNo)
+        {
+            const string detailSql = "UPDATE piv_detail SET status = 'P' WHERE piv_no = :piv_no AND status = 'FR'";
+            const string refundSql = "DELETE FROM piv_refund WHERE piv_no = :piv_no";
+
+            int refundRows = 0;
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"PIV {pivNo} has no refund request (status FR) in PIV_DETAIL. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    int detailRows;
+                    using (var cmd = new OracleCommand(detailSql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("piv_no", OracleDbType.Char).Value = pivNo;
+                        detailRows = cmd.ExecuteNonQuery();
+                    }
+
+                    // No PIV_DETAIL row in status FR: stop before deleting anything, and RunWithAudit rolls back.
+                    if (detailRows == 0)
+                        return 0;
+
+                    using (var cmd = new OracleCommand(refundSql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("piv_no", OracleDbType.Char).Value = pivNo;
+                        refundRows = cmd.ExecuteNonQuery();
+                    }
+
+                    return detailRows;
+                });
+
+            logger.Info("ASD SMC cancel refund request: asdNo={asdNo}, pivNo={pivNo}, detailRows={detail}, refundRowsDeleted={refund}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, pivNo, audit.RowsUpdated, refundRows, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new CancelRefundRequestPivResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                PivNo = pivNo,
+                DetailRowsUpdated = audit.RowsUpdated,
+                RefundRowsDeleted = refundRows,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
         private class AsdFixAudit
         {
             public int AsdFixId;
