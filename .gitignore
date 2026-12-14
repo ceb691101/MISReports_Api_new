@@ -371,3 +371,11 @@ target/
 
 # Local database connection strings (secrets). Template: ConnectionStrings.config.example
 ConnectionStrings.config
+
+# Local build/debug leftovers
+Output-Debug.txt
+build_log.txt
+msbuild_*.txt
+/input.json
+/output.pdf
+/nuget.exe
