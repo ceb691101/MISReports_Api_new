@@ -458,6 +458,41 @@ UPDATE piv_detail SET status = 'D'
             };
         }
 
+        /// <summary>
+        /// ASD Error Fix SMC, Cancel Deleted PIV: set PIV_DETAIL.STATUS back to 'A' for the
+        /// deleted (status 'D') PIVs with this reference number.
+        /// </summary>
+        public CancelDeletedPivResult CancelDeletedPiv(int asdNo, string referenceNo, string pfNo)
+        {
+            const string sql = "UPDATE piv_detail SET status = 'A' WHERE reference_no = :ref_no AND status = 'D'";
+
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"No deleted PIV (status D) with reference no. {referenceNo} was found. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    using (var cmd = new OracleCommand(sql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("ref_no", OracleDbType.Char).Value = referenceNo;
+                        return cmd.ExecuteNonQuery();
+                    }
+                });
+
+            logger.Info("ASD SMC cancel deleted PIV: asdNo={asdNo}, refNo={refNo}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, referenceNo, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new CancelDeletedPivResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                ReferenceNo = referenceNo,
+                RowsUpdated = audit.RowsUpdated,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
         private class AsdFixAudit
         {
             public int AsdFixId;

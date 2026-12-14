@@ -460,6 +460,46 @@ namespace MISReports_Api.Controllers
             }
         }
 
+        // POST /api/asdfix/canceldeletedpiv  (ASD Error Fix SMC: Cancel Deleted PIV)
+        // Body: { "asdNo": "123", "referenceNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("canceldeletedpiv")]
+        public IHttpActionResult CancelDeletedPiv([FromBody] CancelDeletedPivRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.ReferenceNo, "Reference No", out string referenceNo, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().CancelDeletedPiv(asdNo, referenceNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "CancelDeletedPiv failed. asdNo={asdNo}, refNo={refNo}, epfNo={epfNo}",
+                    request.AsdNo, request.ReferenceNo, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "The deleted PIV could not be restored. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
         private static bool TryParseAsdNo(string value, out int asdNo, out string error)
         {
             error = null;
