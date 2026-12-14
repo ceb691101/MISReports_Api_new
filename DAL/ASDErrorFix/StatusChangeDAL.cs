@@ -419,6 +419,45 @@ UPDATE piv_payment SET cheque_no = :correct_cheque_no
             };
         }
 
+        /// <summary>
+        /// ASD Error Fix SMC, Cancel PIV: set PIV_DETAIL.STATUS to 'D' for the zero-amount PIVs
+        /// in status 'P' with this reference number.
+        /// </summary>
+        public CancelPivResult CancelPiv(int asdNo, string referenceNo, string pfNo)
+        {
+            const string sql = @"
+UPDATE piv_detail SET status = 'D'
+ WHERE reference_no = :ref_no
+   AND status = 'P'
+   AND piv_amount = 0";
+
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"No PIV with reference no. {referenceNo}, status P and amount 0 was found. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    using (var cmd = new OracleCommand(sql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("ref_no", OracleDbType.Char).Value = referenceNo;
+                        return cmd.ExecuteNonQuery();
+                    }
+                });
+
+            logger.Info("ASD SMC cancel PIV: asdNo={asdNo}, refNo={refNo}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, referenceNo, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new CancelPivResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                ReferenceNo = referenceNo,
+                RowsUpdated = audit.RowsUpdated,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
         private class AsdFixAudit
         {
             public int AsdFixId;
