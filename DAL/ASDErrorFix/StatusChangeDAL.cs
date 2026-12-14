@@ -597,6 +597,62 @@ UPDATE piv_detail SET status = 'D'
             };
         }
 
+        /// <summary>
+        /// ASD Error Fix - SMC, Job Status Change: set STATUS to 57 in PCESTHMT (by PROJECT_NO) and
+        /// DASHBOARD (by JOB_NO). Both updates and the ASD_FIX row are one transaction. The job must
+        /// exist in PCESTHMT; a missing DASHBOARD row is allowed.
+        /// </summary>
+        public JobStatusChangeResult JobStatusChange(int asdNo, string projectNo, string pfNo)
+        {
+            const int jobStatus = 57;
+            const string pcesthmtSql = "UPDATE pcesthmt SET status = 57 WHERE project_no = :project_no";
+            const string dashboardSql = "UPDATE dashboard SET status = 57 WHERE job_no = :project_no";
+
+            int dashboardRows = 0;
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Project {projectNo} was not found in PCESTHMT. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    int pcesthmtRows;
+                    using (var cmd = new OracleCommand(pcesthmtSql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("project_no", OracleDbType.Char).Value = projectNo;
+                        pcesthmtRows = cmd.ExecuteNonQuery();
+                    }
+
+                    // Job not in PCESTHMT: stop before touching DASHBOARD, and RunWithAudit rolls back.
+                    if (pcesthmtRows == 0)
+                        return 0;
+
+                    using (var cmd = new OracleCommand(dashboardSql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("project_no", OracleDbType.Char).Value = projectNo;
+                        dashboardRows = cmd.ExecuteNonQuery();
+                    }
+
+                    return pcesthmtRows;
+                });
+
+            logger.Info("ASD SMC job status change: asdNo={asdNo}, projectNo={projectNo}, pcesthmtRows={pce}, dashboardRows={dash}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, projectNo, audit.RowsUpdated, dashboardRows, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new JobStatusChangeResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                ProjectNo = projectNo,
+                Status = jobStatus,
+                PcesthmtRowsUpdated = audit.RowsUpdated,
+                DashboardRowsUpdated = dashboardRows,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
         private class AsdFixAudit
         {
             public int AsdFixId;

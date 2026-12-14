@@ -289,6 +289,30 @@ namespace MISReports_Api.Models
         public string UserId { get; set; }
     }
 
+    /// <summary>Request body for POST /api/asdfix/jobstatuschange (ASD Error Fix - SMC).</summary>
+    public class JobStatusChangeRequest
+    {
+        public string AsdNo { get; set; }
+        public string ProjectNo { get; set; }
+        /// <summary>EPF number of the logged-in user (stored in ASD_FIX.PFNO).</summary>
+        public string EpfNo { get; set; }
+    }
+
+    public class JobStatusChangeResult
+    {
+        public int AsdFixId { get; set; }
+        public int AsdNo { get; set; }
+        public string ProjectNo { get; set; }
+        /// <summary>Status the job was set to (always 57).</summary>
+        public int Status { get; set; }
+        /// <summary>PCESTHMT rows updated.</summary>
+        public int PcesthmtRowsUpdated { get; set; }
+        /// <summary>DASHBOARD rows updated.</summary>
+        public int DashboardRowsUpdated { get; set; }
+        public string PfNo { get; set; }
+        public string UserId { get; set; }
+    }
+
     public class InwrhmtmStatusResult
     {
         public int AsdFixId { get; set; }
