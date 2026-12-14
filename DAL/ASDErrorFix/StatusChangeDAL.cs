@@ -376,6 +376,49 @@ UPDATE INWRHMTM SET status = :change_status
             };
         }
 
+        /// <summary>
+        /// ASD Error Fix SMC, Correct Cheque No. in PIV: change PIV_PAYMENT.CHEQUE_NO on the
+        /// cheque payments (payment mode 'Q') of one PIV that carry the old cheque number.
+        /// </summary>
+        public CorrectChequeNoPivResult CorrectChequeNoPiv(int asdNo, string pivNo, string oldChequeNo, string correctChequeNo, string pfNo)
+        {
+            const string sql = @"
+UPDATE piv_payment SET cheque_no = :correct_cheque_no
+ WHERE piv_no = :piv_no
+   AND payment_mode = 'Q'
+   AND cheque_no = :old_cheque_no";
+
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"PIV {pivNo} has no cheque payment with cheque no. {oldChequeNo}. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    using (var cmd = new OracleCommand(sql, conn))
+                    {
+                        cmd.BindByName = true;
+                        cmd.Transaction = tx;
+                        cmd.Parameters.Add("correct_cheque_no", OracleDbType.Varchar2).Value = correctChequeNo;
+                        cmd.Parameters.Add("piv_no", OracleDbType.Char).Value = pivNo;
+                        cmd.Parameters.Add("old_cheque_no", OracleDbType.Char).Value = oldChequeNo;
+                        return cmd.ExecuteNonQuery();
+                    }
+                });
+
+            logger.Info("ASD SMC correct cheque no: asdNo={asdNo}, pivNo={pivNo}, old={old}, new={new}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, pivNo, oldChequeNo, correctChequeNo, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new CorrectChequeNoPivResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                PivNo = pivNo,
+                OldChequeNo = oldChequeNo,
+                CorrectChequeNo = correctChequeNo,
+                RowsUpdated = audit.RowsUpdated,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
         private class AsdFixAudit
         {
             public int AsdFixId;

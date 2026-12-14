@@ -178,6 +178,31 @@ namespace MISReports_Api.Models
         public string UserId { get; set; }
     }
 
+    /// <summary>Request body for POST /api/asdfix/correctchequenopiv (ASD Error Fix SMC).</summary>
+    public class CorrectChequeNoPivRequest
+    {
+        public string AsdNo { get; set; }
+        public string PivNo { get; set; }
+        /// <summary>The cheque number currently on the PIV payment.</summary>
+        public string OldChequeNo { get; set; }
+        /// <summary>The cheque number to set.</summary>
+        public string CorrectChequeNo { get; set; }
+        /// <summary>EPF number of the logged-in user (stored in ASD_FIX.PFNO).</summary>
+        public string EpfNo { get; set; }
+    }
+
+    public class CorrectChequeNoPivResult
+    {
+        public int AsdFixId { get; set; }
+        public int AsdNo { get; set; }
+        public string PivNo { get; set; }
+        public string OldChequeNo { get; set; }
+        public string CorrectChequeNo { get; set; }
+        public int RowsUpdated { get; set; }
+        public string PfNo { get; set; }
+        public string UserId { get; set; }
+    }
+
     public class InwrhmtmStatusResult
     {
         public int AsdFixId { get; set; }

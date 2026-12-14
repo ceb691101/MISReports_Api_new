@@ -375,6 +375,51 @@ namespace MISReports_Api.Controllers
             }
         }
 
+        // POST /api/asdfix/correctchequenopiv  (ASD Error Fix SMC: Correct Cheque No. in PIV)
+        // Body: { "asdNo": "123", "pivNo": "...", "oldChequeNo": "...", "correctChequeNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("correctchequenopiv")]
+        public IHttpActionResult CorrectChequeNoPiv([FromBody] CorrectChequeNoPivRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.PivNo, "PIV No", out string pivNo, out error)
+                || !TryRequireCode(request.OldChequeNo, "Old Cheque No", out string oldChequeNo, out error)
+                || !TryRequireCode(request.CorrectChequeNo, "Correct Cheque No", out string correctChequeNo, out error))
+                return Ok(Fail(error));
+
+            if (string.Equals(oldChequeNo, correctChequeNo, StringComparison.Ordinal))
+                return Ok(Fail("Correct Cheque No is the same as Old Cheque No. Nothing to change."));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().CorrectChequeNoPiv(asdNo, pivNo, oldChequeNo, correctChequeNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "CorrectChequeNoPiv failed. asdNo={asdNo}, pivNo={pivNo}, old={old}, new={new}, epfNo={epfNo}",
+                    request.AsdNo, request.PivNo, request.OldChequeNo, request.CorrectChequeNo, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "The cheque number could not be corrected. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
         private static bool TryParseAsdNo(string value, out int asdNo, out string error)
         {
             error = null;
