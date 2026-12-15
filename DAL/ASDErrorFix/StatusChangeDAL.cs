@@ -796,6 +796,49 @@ UPDATE piv_payment SET cheque_no = :correct_cheque_no
             };
         }
 
+        /// <summary>
+        /// ASD Error Fix - MIDFIN, Update PCESTDMT: set RETURNED_QTY and RETURNED_COST to 0 for one
+        /// material (RES_CD) of one estimate, and log the change in ASD_FIX, in one transaction.
+        /// </summary>
+        public PcestdmtReturnedZeroResult PcestdmtReturnedZero(int asdNo, string materialCode, string estimateNo, string pfNo)
+        {
+            const string where = " WHERE estimate_no = :estimate_no AND res_cd = :mat_cd";
+            const string selectSql = "SELECT returned_qty, returned_cost FROM pcestdmt" + where + " FOR UPDATE";
+            const string updateSql = "UPDATE pcestdmt SET returned_qty = 0, returned_cost = 0" + where;
+
+            string previousQty = NoRecord, previousCost = NoRecord;
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                () => $"PCESTDMT est {estimateNo} res_cd {materialCode}: returned_qty {previousQty} -> 0, returned_cost {previousCost} -> 0",
+                $"Material {materialCode} was not found on estimate {estimateNo} in PCESTDMT. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    string[] previous = ReadPrevious(conn, tx, selectSql,
+                        P("estimate_no", OracleDbType.Char, estimateNo),
+                        P("mat_cd", OracleDbType.Char, materialCode));
+                    previousQty = previous[0];
+                    previousCost = previous[1];
+                    return Execute(conn, tx, updateSql,
+                        P("estimate_no", OracleDbType.Char, estimateNo),
+                        P("mat_cd", OracleDbType.Char, materialCode));
+                });
+
+            logger.Info("ASD PCESTDMT returned zero: asdNo={asdNo}, estimateNo={estimateNo}, resCd={mat}, returnedQty={fromQty}->0, returnedCost={fromCost}->0, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, estimateNo, materialCode, previousQty, previousCost, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new PcestdmtReturnedZeroResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                PreviousReturnedQty = previousQty,
+                PreviousReturnedCost = previousCost,
+                MaterialCode = materialCode,
+                EstimateNo = estimateNo,
+                RowsUpdated = audit.RowsUpdated,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
         private class AsdFixAudit
         {
             public int AsdFixId;
