@@ -123,6 +123,11 @@ SELECT QTY_ON_HAND, QTY_ALOCATD
                             throw new UpdateQtyOnHandException(
                                 $"{rowsUpdated} INWRHMTM records match these values. Exactly one record can be updated, so nothing was changed.");
 
+                        // Trace saved in ASD_FIX.MESSAGE: the table, the row, and each value before -> after.
+                        string message =
+                            $"INWRHMTM mat {materialCode} csc {deptId} grade {gradeCode} wh {warehouseCode}: " +
+                            $"qty_on_hand {FormatQty(previousQtyOnHand)} -> 1, qty_alocatd {FormatQty(previousQtyAllocated)} -> 0";
+
                         int asdFixId;
                         using (var cmd = new OracleCommand("SELECT ASD_FIX_ID_SEQ.NEXTVAL FROM DUAL", conn))
                         {
@@ -131,8 +136,8 @@ SELECT QTY_ON_HAND, QTY_ALOCATD
                         }
 
                         using (var cmd = new OracleCommand(@"
-INSERT INTO asd_fix (asd_fix_id, asd_no, pfno, user_id, add_date)
-VALUES (:asd_fix_id, :asd_no, :pfno, :user_id, SYSDATE)", conn))
+INSERT INTO asd_fix (asd_fix_id, asd_no, pfno, user_id, add_date, message)
+VALUES (:asd_fix_id, :asd_no, :pfno, :user_id, SYSDATE, :message)", conn))
                         {
                             cmd.BindByName = true;
                             cmd.Transaction = tx;
@@ -140,14 +145,15 @@ VALUES (:asd_fix_id, :asd_no, :pfno, :user_id, SYSDATE)", conn))
                             cmd.Parameters.Add("asd_no", OracleDbType.Int32).Value = asdNo;
                             cmd.Parameters.Add("pfno", OracleDbType.Char).Value = pfNo;
                             cmd.Parameters.Add("user_id", OracleDbType.Char).Value = roleId;
+                            cmd.Parameters.Add("message", OracleDbType.Varchar2).Value = StatusChangeDAL.FitAuditMessage(message);
                             cmd.ExecuteNonQuery();
                         }
 
                         // Both statements succeeded: commit them together.
                         tx.Commit();
 
-                        logger.Info("ASD qty-on-hand update: asdNo={asdNo}, mat={mat}, dept={dept}, grade={grade}, wrh={wrh}, pfNo={pfNo}, role={role}, asdFixId={id}",
-                            asdNo, materialCode, deptId, gradeCode, warehouseCode, pfNo, roleId, asdFixId);
+                        logger.Info("ASD qty-on-hand update: asdNo={asdNo}, mat={mat}, dept={dept}, grade={grade}, wrh={wrh}, qtyOnHand={fromQoh}->1, qtyAllocated={fromAlloc}->0, pfNo={pfNo}, role={role}, asdFixId={id}",
+                            asdNo, materialCode, deptId, gradeCode, warehouseCode, FormatQty(previousQtyOnHand), FormatQty(previousQtyAllocated), pfNo, roleId, asdFixId);
 
                         return new UpdateQtyOnHandResult
                         {
@@ -174,5 +180,9 @@ VALUES (:asd_fix_id, :asd_no, :pfno, :user_id, SYSDATE)", conn))
                 }
             }
         }
+
+        /// <summary>A quantity for the ASD_FIX trace: NULL is written as "Not set", like on the screen.</summary>
+        private static string FormatQty(decimal? value) =>
+            value.HasValue ? value.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : StatusChangeDAL.NotSet;
     }
 }
