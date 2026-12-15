@@ -390,6 +390,7 @@
     <Compile Include="Controllers\Common\PayslipInquiryController.cs" />
     <Compile Include="Controllers\Common\DocInquiryUnpostController.cs" />
     <Compile Include="Controllers\ASDErrorFix\StatusChangeController.cs" />
+    <Compile Include="Controllers\ASDErrorFix\UpdateQtyOnHandController.cs" />
     <Compile Include="Controllers\Common\InquiryCashBookController.cs" />
     <Compile Include="Controllers\Common\InquiryChequeRunController.cs" />
     <Compile Include="Controllers\Common\InquiryGeneralLedgerController.cs" />
@@ -433,6 +434,7 @@
     <Compile Include="Controllers\Inventory\avgConsumptionSelectedController.cs" />
     <Compile Include="Controllers\Inventory\BranchgrnnotgenController.cs" />
     <Compile Include="Controllers\Inventory\CcgrnnotgenController.cs" />
+    <Compile Include="Controllers\Inventory\MaterialFlowProvincialStoreController.cs" />
     <Compile Include="Controllers\Inventory\CcwiseissueController.cs" />
     <Compile Include="Controllers\Inventory\GrnRaisedForPurchasingController.cs" />
     <Compile Include="Controllers\Inventory\InventoryOnHandController.cs" />
@@ -603,6 +605,7 @@
     <Compile Include="DAL\Common\PayslipInquiryDAL.cs" />
     <Compile Include="DAL\Common\DocInquiryUnpostDAL.cs" />
     <Compile Include="DAL\ASDErrorFix\StatusChangeDAL.cs" />
+    <Compile Include="DAL\ASDErrorFix\UpdateQtyOnHandDAL.cs" />
     <Compile Include="DAL\Common\InquiryCashBookDAL.cs" />
     <Compile Include="DAL\Common\InquiryChequeRunDAL.cs" />
     <Compile Include="DAL\Common\InquiryGeneralLedgerDAL.cs" />
@@ -696,6 +699,7 @@
     <Compile Include="DAL\Inventory\avgConsumptionSelectedDataRepository.cs" />
     <Compile Include="DAL\Inventory\Branchgrnnotgendal.cs" />
     <Compile Include="DAL\Inventory\Ccgrnnotgendal.cs" />
+    <Compile Include="DAL\Inventory\MaterialFlowProvincialStoreDAL.cs" />
     <Compile Include="DAL\Inventory\Ccwiseissuedal.cs" />
     <Compile Include="DAL\Inventory\GrnRaisedForPurchasingDAL.cs" />
     <Compile Include="DAL\Inventory\InventoryOnHandRepository.cs" />
@@ -814,6 +818,7 @@
     <Compile Include="Models\Common\PayslipInquiryModel.cs" />
     <Compile Include="Models\Common\DocInquiryUnpostModel.cs" />
     <Compile Include="Models\ASDErrorFix\StatusChangeModels.cs" />
+    <Compile Include="Models\ASDErrorFix\UpdateQtyOnHandModels.cs" />
     <Compile Include="Models\Common\InquiryCashBookModel.cs" />
     <Compile Include="Models\Common\InquiryChequeRunModel.cs" />
     <Compile Include="Models\Common\InquiryGeneralLedgerModel.cs" />
@@ -853,6 +858,7 @@
     <Compile Include="Models\General Ledger\Costcenterwisegldocumentmodel.cs" />
     <Compile Include="Models\Inventory\Branchgrnnotgenmodel.cs" />
     <Compile Include="Models\Inventory\Ccgrnnotgenmodel.cs" />
+    <Compile Include="Models\Inventory\MaterialFlowProvincialStoreModel.cs" />
     <Compile Include="Models\Inventory\Ccwiseissuemodel.cs" />
     <Compile Include="Models\Inventory\GrnPeriodSummaryModel.cs" />
     <Compile Include="Models\Inventory\GrnRaisedForPurchasingModels.cs" />
