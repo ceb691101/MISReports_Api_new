@@ -797,7 +797,7 @@ UPDATE piv_payment SET cheque_no = :correct_cheque_no
         }
 
         /// <summary>
-        /// ASD Error Fix - MIDFIN, Update PCESTDMT: set RETURNED_QTY and RETURNED_COST to 0 for one
+        /// ASD Error Fix - MITFIN, Update PCESTDMT: set RETURNED_QTY and RETURNED_COST to 0 for one
         /// material (RES_CD) of one estimate, and log the change in ASD_FIX, in one transaction.
         /// </summary>
         public PcestdmtReturnedZeroResult PcestdmtReturnedZero(int asdNo, string materialCode, string estimateNo, string pfNo)
@@ -834,6 +834,56 @@ UPDATE piv_payment SET cheque_no = :correct_cheque_no
                 MaterialCode = materialCode,
                 EstimateNo = estimateNo,
                 RowsUpdated = audit.RowsUpdated,
+                PfNo = pfNo,
+                UserId = audit.UserId,
+            };
+        }
+
+        /// <summary>
+        /// ASD Error Fix - MITFIN, Update INTRHMT/INPODMT Status: set STATUS to 1 in INTRHMT (by DOC_NO)
+        /// and INPODMT (by BATCH_ID = the same document no.). Both updates and the ASD_FIX row are one
+        /// transaction. The document must exist in INTRHMT; a missing INPODMT row is allowed.
+        /// </summary>
+        public IntrhmtInpodmtStatusResult IntrhmtInpodmtStatus(int asdNo, string documentNo, string pfNo)
+        {
+            const int newStatus = 1;
+            const string selectIntrhmtSql = "SELECT status FROM intrhmt WHERE doc_no = :doc_no FOR UPDATE";
+            const string selectInpodmtSql = "SELECT status FROM inpodmt WHERE batch_id = :doc_no FOR UPDATE";
+            const string intrhmtSql = "UPDATE intrhmt SET status = 1 WHERE doc_no = :doc_no";
+            const string inpodmtSql = "UPDATE inpodmt SET status = 1 WHERE batch_id = :doc_no";
+
+            int inpodmtRows = 0;
+            string previousIntrhmtStatus = NoRecord, previousInpodmtStatus = NoRecord;
+            AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                () => $"INTRHMT doc {documentNo}: status {previousIntrhmtStatus} -> 1; INPODMT batch: status {previousInpodmtStatus} -> 1",
+                $"Document {documentNo} was not found in INTRHMT. Nothing was changed.",
+                (conn, tx) =>
+                {
+                    previousIntrhmtStatus = ReadPrevious(conn, tx, selectIntrhmtSql, P("doc_no", OracleDbType.Char, documentNo))[0];
+                    int intrhmtRows = Execute(conn, tx, intrhmtSql, P("doc_no", OracleDbType.Char, documentNo));
+
+                    // Document not in INTRHMT: stop before touching INPODMT, and RunWithAudit rolls back.
+                    if (intrhmtRows == 0)
+                        return 0;
+
+                    previousInpodmtStatus = ReadPrevious(conn, tx, selectInpodmtSql, P("doc_no", OracleDbType.Char, documentNo))[0];
+                    inpodmtRows = Execute(conn, tx, inpodmtSql, P("doc_no", OracleDbType.Char, documentNo));
+                    return intrhmtRows;
+                });
+
+            logger.Info("ASD INTRHMT/INPODMT status: asdNo={asdNo}, docNo={docNo}, intrhmt={fromHmt}->1, inpodmt={fromPod}->1, intrhmtRows={hmt}, inpodmtRows={pod}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, documentNo, previousIntrhmtStatus, previousInpodmtStatus, audit.RowsUpdated, inpodmtRows, pfNo, audit.UserId, audit.AsdFixId);
+
+            return new IntrhmtInpodmtStatusResult
+            {
+                AsdFixId = audit.AsdFixId,
+                AsdNo = asdNo,
+                PreviousIntrhmtStatus = previousIntrhmtStatus,
+                PreviousInpodmtStatus = previousInpodmtStatus,
+                DocumentNo = documentNo,
+                Status = newStatus,
+                IntrhmtRowsUpdated = audit.RowsUpdated,
+                InpodmtRowsUpdated = inpodmtRows,
                 PfNo = pfNo,
                 UserId = audit.UserId,
             };

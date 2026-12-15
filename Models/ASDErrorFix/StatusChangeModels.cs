@@ -426,7 +426,7 @@ namespace MISReports_Api.Models
         public string UserId { get; set; }
     }
 
-    /// <summary>Request body for POST /api/asdfix/pcestdmtreturnedzero (ASD Error Fix - MIDFIN).</summary>
+    /// <summary>Request body for POST /api/asdfix/pcestdmtreturnedzero (ASD Error Fix - MITFIN).</summary>
     public class PcestdmtReturnedZeroRequest
     {
         public string AsdNo { get; set; }
@@ -447,6 +447,32 @@ namespace MISReports_Api.Models
         public string MaterialCode { get; set; }
         public string EstimateNo { get; set; }
         public int RowsUpdated { get; set; }
+        public string PfNo { get; set; }
+        public string UserId { get; set; }
+    }
+
+    /// <summary>Request body for POST /api/asdfix/intrhmtinpodmtstatus (ASD Error Fix - MITFIN).</summary>
+    public class IntrhmtInpodmtStatusRequest
+    {
+        public string AsdNo { get; set; }
+        public string DocumentNo { get; set; }
+        /// <summary>EPF number of the logged-in user (stored in ASD_FIX.PFNO).</summary>
+        public string EpfNo { get; set; }
+    }
+
+    public class IntrhmtInpodmtStatusResult
+    {
+        public int AsdFixId { get; set; }
+        public int AsdNo { get; set; }
+        /// <summary>INTRHMT.STATUS before the fix ("Not set" if it was NULL).</summary>
+        public string PreviousIntrhmtStatus { get; set; }
+        /// <summary>INPODMT.STATUS before the fix ("No record" if the batch had no row).</summary>
+        public string PreviousInpodmtStatus { get; set; }
+        public string DocumentNo { get; set; }
+        /// <summary>Status both tables were set to (always 1).</summary>
+        public int Status { get; set; }
+        public int IntrhmtRowsUpdated { get; set; }
+        public int InpodmtRowsUpdated { get; set; }
         public string PfNo { get; set; }
         public string UserId { get; set; }
     }
