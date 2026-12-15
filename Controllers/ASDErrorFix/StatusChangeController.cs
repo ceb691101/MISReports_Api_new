@@ -335,6 +335,414 @@ namespace MISReports_Api.Controllers
             }
         }
 
+        // POST /api/asdfix/cancelreturnchequepiv  (ASD Error Fix SMC: Cancel Return Cheque in PIV)
+        // Body: { "asdNo": "123", "pivNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("cancelreturnchequepiv")]
+        public IHttpActionResult CancelReturnChequePiv([FromBody] CancelReturnChequePivRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.PivNo, "PIV No", out string pivNo, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().CancelReturnChequePiv(asdNo, pivNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "CancelReturnChequePiv failed. asdNo={asdNo}, pivNo={pivNo}, epfNo={epfNo}",
+                    request.AsdNo, request.PivNo, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "The return cheque could not be cancelled. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
+        // POST /api/asdfix/correctchequenopiv  (ASD Error Fix SMC: Correct Cheque No. in PIV)
+        // Body: { "asdNo": "123", "pivNo": "...", "oldChequeNo": "...", "correctChequeNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("correctchequenopiv")]
+        public IHttpActionResult CorrectChequeNoPiv([FromBody] CorrectChequeNoPivRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.PivNo, "PIV No", out string pivNo, out error)
+                || !TryRequireCode(request.OldChequeNo, "Old Cheque No", out string oldChequeNo, out error)
+                || !TryRequireCode(request.CorrectChequeNo, "Correct Cheque No", out string correctChequeNo, out error))
+                return Ok(Fail(error));
+
+            if (string.Equals(oldChequeNo, correctChequeNo, StringComparison.Ordinal))
+                return Ok(Fail("Correct Cheque No is the same as Old Cheque No. Nothing to change."));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().CorrectChequeNoPiv(asdNo, pivNo, oldChequeNo, correctChequeNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "CorrectChequeNoPiv failed. asdNo={asdNo}, pivNo={pivNo}, old={old}, new={new}, epfNo={epfNo}",
+                    request.AsdNo, request.PivNo, request.OldChequeNo, request.CorrectChequeNo, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "The cheque number could not be corrected. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
+        // POST /api/asdfix/cancelpiv  (ASD Error Fix SMC: Cancel PIV)
+        // Body: { "asdNo": "123", "referenceNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("cancelpiv")]
+        public IHttpActionResult CancelPiv([FromBody] CancelPivRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.ReferenceNo, "Reference No", out string referenceNo, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().CancelPiv(asdNo, referenceNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "CancelPiv failed. asdNo={asdNo}, refNo={refNo}, epfNo={epfNo}",
+                    request.AsdNo, request.ReferenceNo, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "The PIV could not be cancelled. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
+        // POST /api/asdfix/canceldeletedpiv  (ASD Error Fix SMC: Cancel Deleted PIV)
+        // Body: { "asdNo": "123", "referenceNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("canceldeletedpiv")]
+        public IHttpActionResult CancelDeletedPiv([FromBody] CancelDeletedPivRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.ReferenceNo, "Reference No", out string referenceNo, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().CancelDeletedPiv(asdNo, referenceNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "CancelDeletedPiv failed. asdNo={asdNo}, refNo={refNo}, epfNo={epfNo}",
+                    request.AsdNo, request.ReferenceNo, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "The deleted PIV could not be restored. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
+        // POST /api/asdfix/cancelrefundrequestpiv  (ASD Error Fix SMC: Cancel Refund Request PIV)
+        // Body: { "asdNo": "123", "pivNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("cancelrefundrequestpiv")]
+        public IHttpActionResult CancelRefundRequestPiv([FromBody] CancelRefundRequestPivRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.PivNo, "PIV No", out string pivNo, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().CancelRefundRequestPiv(asdNo, pivNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "CancelRefundRequestPiv failed. asdNo={asdNo}, pivNo={pivNo}, epfNo={epfNo}",
+                    request.AsdNo, request.PivNo, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "The refund request could not be cancelled. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
+        // POST /api/asdfix/estimatestatuschange  (ASD Error Fix - SMC: Estimate Status Change)
+        // Body: { "asdNo": "123", "status": "...", "estimateNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("estimatestatuschange")]
+        public IHttpActionResult EstimateStatusChange([FromBody] EstimateStatusChangeRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.Status, "Status", out string status, out error)
+                || !TryRequireCode(request.EstimateNo, "Estimate No", out string estimateNo, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().EstimateStatusChange(asdNo, status, estimateNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "EstimateStatusChange failed. asdNo={asdNo}, estimateNo={estimateNo}, status={status}, epfNo={epfNo}",
+                    request.AsdNo, request.EstimateNo, request.Status, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "The estimate status could not be changed. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
+        // POST /api/asdfix/jobstatuschange  (ASD Error Fix - SMC: Job Status Change)
+        // Body: { "asdNo": "123", "projectNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("jobstatuschange")]
+        public IHttpActionResult JobStatusChange([FromBody] JobStatusChangeRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.ProjectNo, "Project No", out string projectNo, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().JobStatusChange(asdNo, projectNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "JobStatusChange failed. asdNo={asdNo}, projectNo={projectNo}, epfNo={epfNo}",
+                    request.AsdNo, request.ProjectNo, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "The job status could not be changed. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
+        // POST /api/asdfix/updateuserlevel  (ASD Error Fix - SMC: Update User Level)
+        // Body: { "asdNo": "123", "userId": "...", "level": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("updateuserlevel")]
+        public IHttpActionResult UpdateUserLevel([FromBody] UpdateUserLevelRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.UserId, "User ID", out string accountUserId, out error)
+                || !TryRequireCode(request.Level, "Level", out string level, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().UpdateUserLevel(asdNo, accountUserId, level, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "UpdateUserLevel failed. asdNo={asdNo}, userId={userId}, level={level}, epfNo={epfNo}",
+                    request.AsdNo, request.UserId, request.Level, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "The user level could not be updated. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
+        // POST /api/asdfix/deletejobno  (ASD Error Fix - SMC: Delete Job No)
+        // Body: { "asdNo": "123", "estimateNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("deletejobno")]
+        public IHttpActionResult DeleteJobNo([FromBody] DeleteJobNoRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.EstimateNo, "Estimate No", out string estimateNo, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().DeleteJobNo(asdNo, estimateNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "DeleteJobNo failed. asdNo={asdNo}, estimateNo={estimateNo}, epfNo={epfNo}",
+                    request.AsdNo, request.EstimateNo, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "The job no. could not be deleted. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
+        // POST /api/asdfix/updatecategorycode  (ASD Error Fix - SMC: Update Category Code)
+        // Body: { "asdNo": "123", "categoryCode": "...", "estimateNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("updatecategorycode")]
+        public IHttpActionResult UpdateCategoryCode([FromBody] UpdateCategoryCodeRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.CategoryCode, "Category Code", out string categoryCode, out error)
+                || !TryRequireCode(request.EstimateNo, "Estimate No", out string estimateNo, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().UpdateCategoryCode(asdNo, categoryCode, estimateNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "UpdateCategoryCode failed. asdNo={asdNo}, estimateNo={estimateNo}, categoryCode={categoryCode}, epfNo={epfNo}",
+                    request.AsdNo, request.EstimateNo, request.CategoryCode, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "The category code could not be updated. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
         private static bool TryParseAsdNo(string value, out int asdNo, out string error)
         {
             error = null;
