@@ -51,7 +51,15 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 if (request.SolarType == SolarNetType.NetMetering)
                 {
                     logger.Warn("NetMetering is not supported for Variable Solar Data report");
-                    throw new ArgumentException("NetMetering is not supported for Variable Solar Data report. Please use NetAccounting, NetPlus, or NetPlusPlus.");
+                    throw new ArgumentException("NetMetering is not supported for Variable Solar Data report. Please use NetAccounting, NetPlus, NetPlusPlus, or All.");
+                }
+
+                if (request.SolarType == SolarNetType.All)
+                {
+                    return SolarNetTypeHelper.CollectForAllSolarTypes(
+                        request,
+                        GetVariableSolarDataReport,
+                        (row, netType) => row.NetType = netType);
                 }
 
                 SolarReportType reportType = MapReportType(request.ReportCategory);
@@ -76,6 +84,7 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                     journalTotals.TryGetValue(tc.TariffCat, out var journals);
                     var model = new VariableSolarDataModel
                     {
+                        NetType = SolarNetTypeHelper.ToDisplayName(request.SolarType),
                         Category = tc.TariffCatDisplay,
                         Year = rowYear,
                         Month = rowMonth,
@@ -171,6 +180,7 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 {
                     results.Add(new VariableSolarDataModel
                     {
+                        NetType = SolarNetTypeHelper.ToDisplayName(request.SolarType),
                         Category = SolarJournalTotalsDao.UnclassifiedTariff,
                         Year = rowYear,
                         Month = rowMonth,

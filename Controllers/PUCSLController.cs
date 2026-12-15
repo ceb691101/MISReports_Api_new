@@ -2,9 +2,12 @@
 using MISReports_Api.Models.PUCSLReports.PUCSLSolarConnection;
 using MISReports_Api.DAL.PUCSLReports;
 using MISReports_Api.Models.PUCSLReports;
+using MISReports_Api.DAL.Shared;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Net;
 using System.Web.Http;
 
 namespace MISReports_Api.Controllers
@@ -18,7 +21,7 @@ namespace MISReports_Api.Controllers
     ///   "typeCode":       "C"  (prov_code or region code; omit for EntireCEB),
     ///   "billCycle":      "440",
     ///   "reportType":     "FixedSolarData" | "VariableSolarData",
-    ///   "solarType":      "NetAccounting" | "NetPlus" | "NetPlusPlus"
+    ///   "solarType":      "NetAccounting" | "NetPlus" | "NetPlusPlus" | "All"
     /// }
     /// </summary>
     [RoutePrefix("api")]
@@ -291,6 +294,11 @@ namespace MISReports_Api.Controllers
         {
             try
             {
+                if (request.SolarType == SolarNetType.All)
+                {
+                    return BadRequest("All solar types is only supported for FixedSolarData and VariableSolarData reports.");
+                }
+
                 if (!_rawDataForSolarDao.TestConnection(out string connError))
                 {
                     return Ok(JObject.FromObject(new
@@ -525,7 +533,36 @@ namespace MISReports_Api.Controllers
             }
         }
         
-         // ================================================================
+        [HttpGet]
+        [Route("pucsl/solarDataUNT/billcycles")]
+        public IHttpActionResult GetSolarDataUNTBillCycles()
+        {
+            try
+            {
+                const int months = 10 * 12;
+                var result = new BillCycleFromAreaDao().GetBillCycles(months);
+                if (!string.IsNullOrEmpty(result.ErrorMessage))
+                {
+                    return Content(HttpStatusCode.ServiceUnavailable, new { data = (object)null, errorMessage = result.ErrorMessage });
+                }
+
+                int latestCycle = int.Parse(result.MaxBillCycle);
+                var data = result.BillCycles.Select((month, index) =>
+                {
+                    string code = (latestCycle - index).ToString();
+                    return new { code, display = $"{code} - {month}" };
+                }).ToList();
+
+                return Ok(JObject.FromObject(new { data, errorMessage = (string)null }));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "Cannot retrieve Solar Data for UNT Calculation bill cycles.");
+                return Content(HttpStatusCode.InternalServerError, new { data = (object)null, errorMessage = "Cannot retrieve bill cycles. Please try again." });
+            }
+        }
+
+        // ================================================================
         //  POST  pucsl/solarDataUNT
         // ================================================================
         [HttpPost]

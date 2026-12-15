@@ -1,4 +1,3 @@
-
 using MISReports_Api.Models.SMC__Management_Information;
 using Oracle.ManagedDataAccess.Client;
 using Oracle.ManagedDataAccess.Types;

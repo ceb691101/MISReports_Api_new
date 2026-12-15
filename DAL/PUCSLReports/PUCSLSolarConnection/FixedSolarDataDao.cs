@@ -56,7 +56,15 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 if (request.SolarType == SolarNetType.NetMetering)
                 {
                     logger.Warn("NetMetering is not supported for Fixed Solar Data report");
-                    throw new ArgumentException("NetMetering is not supported for Fixed Solar Data report. Please use NetAccounting, NetPlus, or NetPlusPlus.");
+                    throw new ArgumentException("NetMetering is not supported for Fixed Solar Data report. Please use NetAccounting, NetPlus, NetPlusPlus, or All.");
+                }
+
+                if (request.SolarType == SolarNetType.All)
+                {
+                    return SolarNetTypeHelper.CollectForAllSolarTypes(
+                        request,
+                        GetFixedSolarDataReport,
+                        (row, netType) => row.NetType = netType);
                 }
 
                 SolarReportType reportType = MapReportType(request.ReportCategory);
@@ -79,12 +87,13 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 string rowMonth = bcParts.Length > 0 ? MonthNameToNumber(bcParts[0]) : monthYear;
                 string rowYear = bcParts.Length > 1 ? bcParts[1] : "";
 
-                var journalTotals = SolarJournalTotalsDao.GetByTariffCategory(request);
+                var journalTotals = SolarJournalTotalsDao.GetByTariffCategory(request, fixedSchemeOnly: true);
                 foreach (var tc in categories)
                 {
                     journalTotals.TryGetValue(tc.TariffCat, out var journals);
                     var model = new FixedSolarDataModel
                     {
+                        NetType = SolarNetTypeHelper.ToDisplayName(request.SolarType),
                         Category = tc.TariffCatDisplay,
                         Year = rowYear,
                         Month = rowMonth,
@@ -182,6 +191,7 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 {
                     results.Add(new FixedSolarDataModel
                     {
+                        NetType = SolarNetTypeHelper.ToDisplayName(request.SolarType),
                         Category = SolarJournalTotalsDao.UnclassifiedTariff,
                         Year = rowYear,
                         Month = rowMonth,

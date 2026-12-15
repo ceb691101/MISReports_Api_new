@@ -1,7 +1,16 @@
 using System;
+using System.Data;
+using System.Data.Common;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Web.Http;
 using MISReports_Api.DAL.CustomerDetails;
 using MISReports_Api.Models.CustomerDetails;
+using MISReports_Api.Services.CustomerDetails;
+using Newtonsoft.Json;
 
 namespace MISReports_Api.Controllers
 {
@@ -16,6 +25,81 @@ namespace MISReports_Api.Controllers
         public CustomerDetailsController()
         {
             _paymentInquiryDao = new PaymentInquiryDao();
+        }
+
+        [HttpPost]
+        [Route("customer-information/months")]
+        public Task<IHttpActionResult> GetCustomerInformationMonths(
+            [FromBody] CustomerInformationRequest request, CancellationToken cancellationToken)
+        {
+            return RunCustomerInformationRequest(request, false, cancellationToken);
+        }
+
+        [HttpPost]
+        [Route("customer-information/report")]
+        public Task<IHttpActionResult> GetCustomerInformationReport(
+            [FromBody] CustomerInformationRequest request, CancellationToken cancellationToken)
+        {
+            return RunCustomerInformationRequest(request, true, cancellationToken);
+        }
+
+        private async Task<IHttpActionResult> RunCustomerInformationRequest(
+            CustomerInformationRequest request, bool includeReport, CancellationToken cancellationToken)
+        {
+            string account = request?.AcctNo?.Trim();
+            if (account == null || account.Length != 10 || account.Any(digit => digit < '0' || digit > '9'))
+                return BadRequest("Enter a 10-digit account number.");
+
+            if (!ModelState.IsValid)
+                return BadRequest("The request contains invalid values.");
+
+            if (includeReport && (!request.FbillCycle.HasValue || !request.TbillCycle.HasValue ||
+                request.FbillCycle.Value <= 0 || request.TbillCycle.Value <= 0 ||
+                request.FbillCycle.Value > request.TbillCycle.Value))
+            {
+                return BadRequest("Select a valid From month and To month in chronological order.");
+            }
+
+            try
+            {
+                var service = new CustomerInformationService();
+                string customerType = await service.ValidateAccount(account, cancellationToken);
+                if (customerType == null)
+                    return Content(HttpStatusCode.NotFound, new { errorMessage = "Account number was not found." });
+
+                if (!includeReport)
+                {
+                    var months = await service.GetMonths(account, customerType, cancellationToken);
+                    return Ok(new { data = new { customerType, months }, errorMessage = (string)null });
+                }
+
+                string format = string.IsNullOrWhiteSpace(request.ReportFormat) ? null : request.ReportFormat.Trim();
+                if (!CustomerInformationService.SupportsFormat(customerType, format))
+                    return BadRequest("Select a report format for this customer type.");
+
+                var data = await service.GetReport(account, customerType, request.FbillCycle.Value,
+                    request.TbillCycle.Value, format, cancellationToken);
+                return Ok(new { data, errorMessage = (string)null });
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                return Content(HttpStatusCode.GatewayTimeout, new { errorMessage = "The billing service timed out. Please try again." });
+            }
+            catch (InvalidOperationException ex)
+            {
+                logger.Error(ex, "Customer Information billing service configuration is invalid");
+                return Content(HttpStatusCode.ServiceUnavailable, new { errorMessage = "The billing service is unavailable." });
+            }
+            catch (Exception ex) when (ex is HttpRequestException || ex is JsonException)
+            {
+                logger.Error(ex, "Customer Information billing service request failed");
+                return Content(HttpStatusCode.BadGateway, new { errorMessage = "The billing service could not retrieve the requested data." });
+            }
+            catch (Exception ex) when (ex is DbException || ex is DataException)
+            {
+                logger.Error(ex, "Customer Information billing query failed");
+                return Content(HttpStatusCode.ServiceUnavailable, new { errorMessage = "Could not retrieve customer information from the billing database." });
+            }
         }
 
         /// <summary>GET api/customerdetails/latest-update-times</summary> 

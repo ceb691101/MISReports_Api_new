@@ -304,6 +304,7 @@
     <Reference Include="System.Xml" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.IO.Compression" />
     <Reference Include="System.Net.Http">
     </Reference>
     <Reference Include="System.Net.Http.WebRequest">
@@ -364,6 +365,7 @@
     <Compile Include="Controllers\Cash Book\CashBookInquiryDrCrController.cs" />
     <Compile Include="Controllers\Cash Book\CashBookReportController.cs" />
     <Compile Include="Controllers\Cash Book\CashSheetController.cs" />
+    <Compile Include="Controllers\Cash Book\CostCenterBankSlipController.cs" />
     <Compile Include="Controllers\Cash Book\CashSheetDateRangePayeeController.cs" />
     <Compile Include="Controllers\Cash Book\ChequeCancellationDivisionController.cs" />
     <Compile Include="Controllers\Cash Book\ChequeDetailsInquiryController.cs" />
@@ -382,8 +384,12 @@
     <Compile Include="Controllers\Cash Book\RegionPeriodStatusController.cs" />
     <Compile Include="Controllers\Catalog\ReportCatalogController.cs" />
     <Compile Include="Controllers\CollectionController.cs" />
+    <Compile Include="Controllers\Commercial\CommercialEstimateDetailsController.cs" />
     <Compile Include="Controllers\Common\BranchPendingDocInquiryController.cs" />
     <Compile Include="Controllers\Common\CCDocInquiryPendingController.cs" />
+    <Compile Include="Controllers\Common\PayslipInquiryController.cs" />
+    <Compile Include="Controllers\Common\DocInquiryUnpostController.cs" />
+    <Compile Include="Controllers\ASDErrorFix\StatusChangeController.cs" />
     <Compile Include="Controllers\Common\InquiryCashBookController.cs" />
     <Compile Include="Controllers\Common\InquiryChequeRunController.cs" />
     <Compile Include="Controllers\Common\InquiryGeneralLedgerController.cs" />
@@ -521,6 +527,7 @@
     <Compile Include="Controllers\PIV\ProvinceSetOffReportController.cs" />
     <Compile Include="Controllers\PIV\ProvinceWisePIVStampDutyController.cs" />
     <Compile Include="Controllers\PUCSLController.cs" />
+    <Compile Include="Controllers\PUCSLTestingController.cs" />
     <Compile Include="Controllers\PIV\ProvincialConsolidatedOutputVATController.cs" />
     <Compile Include="Controllers\PIV\RefundedPivController.cs" />
     <Compile Include="Controllers\PIV\RegionalPIVStampDutyController.cs" />
@@ -590,8 +597,12 @@
     <Compile Include="DAL\Cash Book\ChequeDetailsInquiryDAL.cs" />
     <Compile Include="DAL\Cash Book\InquiryCashBookUnpostedCancelDAL.cs" />
     <Compile Include="DAL\Cash Book\ProvinceCashBookInquiryDAL.cs" />
+    <Compile Include="DAL\Commercial\CommercialEstimateDetailsDAL.cs" />
     <Compile Include="DAL\Common\BranchPendingDocInquiryDAL.cs" />
     <Compile Include="DAL\Common\CCDocInquiryPendingDAL.cs" />
+    <Compile Include="DAL\Common\PayslipInquiryDAL.cs" />
+    <Compile Include="DAL\Common\DocInquiryUnpostDAL.cs" />
+    <Compile Include="DAL\ASDErrorFix\StatusChangeDAL.cs" />
     <Compile Include="DAL\Common\InquiryCashBookDAL.cs" />
     <Compile Include="DAL\Common\InquiryChequeRunDAL.cs" />
     <Compile Include="DAL\Common\InquiryGeneralLedgerDAL.cs" />
@@ -609,6 +620,7 @@
     <Compile Include="DAL\Cash Book\AreaWiseCashBookInquiryDAL.cs" />
     <Compile Include="DAL\Cash Book\CashBookReportRepository.cs" />
     <Compile Include="DAL\Cash Book\CashSheetDAL.cs" />
+    <Compile Include="DAL\Cash Book\CostCenterBankSlipDAL.cs" />
     <Compile Include="DAL\Cash Book\CashSheetDateRangePayeeDAL.cs" />
     <Compile Include="DAL\Cash Book\ChequeDetailsExpDAL.cs" />
     <Compile Include="DAL\Cash Book\ChequeDetailsExpRegionDAL.cs" />
@@ -637,6 +649,7 @@
     <Compile Include="DAL\CustomerDetails\PaymentInquiryDao.cs" />
     <Compile Include="DAL\CustomerDetails\StandingOrderDao.cs" />
     <Compile Include="DAL\CustomerDetails\BillSmsInquiryDao.cs" />
+    <Compile Include="DAL\CustomerDetails\OrdinaryTransactionHistoryDao.cs" />
     <Compile Include="DAL\Dashboard\SolarBulkCustomersDao.cs" />
     <Compile Include="DAL\Dashboard\SolarOrdinaryCustomersDao.cs" />
     <Compile Include="DAL\Analysis\SolarAgeAnalysisDao.cs" />
@@ -703,6 +716,7 @@
     <Compile Include="DAL\PUCSLReports\SolarJournalsRetailFormat2Dao.cs" />
     <Compile Include="DAL\PUCSLReports\SolarJournalsBulkSummaryDao.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\SolarJournalTotalsDao.cs" />
+    <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\SolarJournalTotalsTestingDao.cs" />
     <Compile Include="DAL\ReportParamFlagsRepository.cs" />
     <Compile Include="DAL\Shared\ArrearsPositionbillcycleDao.cs" />
     <Compile Include="DAL\Shared\CalcCycleFromAreaDao.cs" />
@@ -791,9 +805,14 @@
     <Compile Include="Models\Catalog\ReportCatalogModel.cs" />
     <Compile Include="Models\Collection\SalesAndCollectionModel .cs" />
     <Compile Include="Models\Cash Book\CashSheetModel.cs" />
+    <Compile Include="Models\Cash Book\CostCenterBankSlipModel.cs" />
     <Compile Include="Models\Collection\SuspensePaymentDetailsModel.cs" />
+    <Compile Include="Models\Commercial\CommercialEstimateDetailsModel.cs" />
     <Compile Include="Models\Common\BranchPendingDocInquiryModel.cs" />
     <Compile Include="Models\Common\CCDocInquiryPendingModel.cs" />
+    <Compile Include="Models\Common\PayslipInquiryModel.cs" />
+    <Compile Include="Models\Common\DocInquiryUnpostModel.cs" />
+    <Compile Include="Models\ASDErrorFix\StatusChangeModels.cs" />
     <Compile Include="Models\Common\InquiryCashBookModel.cs" />
     <Compile Include="Models\Common\InquiryChequeRunModel.cs" />
     <Compile Include="Models\Common\InquiryGeneralLedgerModel.cs" />
@@ -885,6 +904,7 @@
     <Compile Include="Models\SMC\SMCMatDetailsModel.cs" />
     <Compile Include="Models\SolarJobs\CCSolarPendingModel.cs" />
     <Compile Include="Models\SolarJobs\SolarOrdinaryCustomersGenerationCapacityModel.cs" />
+    <Compile Include="Services\Reporting\BankSlipXlsxWriter.cs" />
     <Compile Include="Services\Reporting\PHVValidationJasperReportService.cs" />
     <Compile Include="Services\Reporting\CcApplicationJasperReportService.cs" />
     <Compile Include="Services\Reporting\SolarPendingJobsJasperReportService.cs" />
@@ -910,11 +930,13 @@
     <Compile Include="DAL\PIV\ProvinceSetOffReportRepository.cs" />
     <Compile Include="DAL\PIV\ProvinceWisePIVStampDutyRepository.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\FixedSolarDataDao.cs" />
+    <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\FixedSolarDataTestingDao.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\NetMeteringDao.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\RawDataForSolarDao.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\SolarDataUNTCalculationDao.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\TotalSolarCustomersDao.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\VariableSolarDataDao.cs" />
+    <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\VariableSolarDataTestingDao.cs" />
     <Compile Include="DAL\RepRoleReport\RepRoleReportRepository.cs" />
     <Compile Include="DAL\Shared\BillCycleFromAreaDao.cs" />
     <Compile Include="DAL\PIV\ProvincialConsolidatedOutputVATRepository.cs" />
@@ -1023,6 +1045,8 @@
     <Compile Include="Models\CustomerDetails\PaymentInquiryModel.cs" />
     <Compile Include="Models\CustomerDetails\StandingOrderModel.cs" />
     <Compile Include="Models\CustomerDetails\BillSmsInquiryModel.cs" />
+    <Compile Include="Models\CustomerDetails\CustomerInformationModel.cs" />
+    <Compile Include="Services\CustomerDetails\CustomerInformationService.cs" />
     <Compile Include="Models\Dashboard\SolarBulkCustomersModel.cs" />
     <Compile Include="Models\Dashboard\SolarOrdinaryCustomersModel.cs" />
     <Compile Include="Models\Analysis\SolarAgeAnalysisModel.cs" />
@@ -1115,6 +1139,7 @@
     <Compile Include="Models\PIV\ProvinceSetOffModel.cs" />
     <Compile Include="Models\PIV\ProvinceWisePIVStampDutyModel.cs" />
     <Compile Include="Models\PUCSLReports\PUCSLSolarConnection\FixedSolarDataModel.cs" />
+    <Compile Include="Models\PUCSLReports\PUCSLSolarConnection\FixedSolarDataTestingModel.cs" />
     <Compile Include="Models\PUCSLReports\PUCSLSolarConnection\NetMeteringModel.cs" />
     <Compile Include="Models\PUCSLReports\PUCSLSolarConnection\PUCSLReportRequest.cs" />
     <Compile Include="Models\PIV\ProvincialConsolidatedOutputVATModel.cs" />
@@ -1127,6 +1152,7 @@
     <Compile Include="Models\PUCSLReports\PUCSLSolarConnection\RawDataForSolarModel.cs" />
     <Compile Include="Models\PUCSLReports\PUCSLSolarConnection\TotalSolarCustomersModel.cs" />
     <Compile Include="Models\PUCSLReports\PUCSLSolarConnection\VariableSolarDataModel.cs" />
+    <Compile Include="Models\PUCSLReports\PUCSLSolarConnection\VariableSolarDataTestingModel.cs" />
     <Compile Include="Models\RepRoleReport\RepRoleReportModel.cs" />
     <Compile Include="Models\SolarDetails\SolarBillingModel.cs" />
     <Compile Include="Models\SolarInformation\AreaBulkModel.cs" />
