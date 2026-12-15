@@ -473,6 +473,7 @@
     <Compile Include="Controllers\SMC- Management Information\SMCJobProgressController.cs" />
     <Compile Include="Controllers\SMC- Management Information\RegionConnectionSummaryController.cs" />
     <Compile Include="Controllers\SMC- Management Information\SMCLineDetailsByProvinceController.cs" />
+    <Compile Include="Controllers\Commercial\SPSStatusReportController.cs" />
     <Compile Include="Controllers\SMC\SMCMatDetailsController.cs" />
     <Compile Include="Controllers\SolarJobs\CcApplicationController.cs" />
     <Compile Include="Controllers\SolarJobs\CCSolarPendingController.cs" />
@@ -741,6 +742,7 @@
     <Compile Include="DAL\SMC- Management Information\SMCLineDetailsByProvinceDAL.cs" />
     <Compile Include="DAL\SolarInformation\SolarJournalsBulkDao.cs" />
     <Compile Include="DAL\SolarInformation\SolarRooftopPaymentsandExportUnitsDao.cs" />
+    <Compile Include="DAL\Commercial\SPSStatusReportDAL.cs" />
     <Compile Include="DAL\SMC\SMCMatDetailsDAL.cs" />
     <Compile Include="DAL\SolarJobs\CcApplicationRepository.cs" />
     <Compile Include="DAL\SolarJobs\CCSolarPendingDAL.cs" />
@@ -879,6 +881,7 @@
     <Compile Include="Models\SMC- Management Information\SMCLineDetailsByProvinceModel.cs" />
     <Compile Include="Models\SolarInformation\SolarJournalsBulkModel.cs" />
     <Compile Include="Models\SolarInformation\SolarRooftopPaymentsandExportUnitsModel.cs" />
+    <Compile Include="Models\Commercial\SPSStatusReportModel.cs" />
     <Compile Include="Models\SMC\SMCMatDetailsModel.cs" />
     <Compile Include="Models\SolarJobs\CCSolarPendingModel.cs" />
     <Compile Include="Models\SolarJobs\SolarOrdinaryCustomersGenerationCapacityModel.cs" />
