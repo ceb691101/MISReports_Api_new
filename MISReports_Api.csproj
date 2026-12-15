@@ -650,6 +650,7 @@
     <Compile Include="DAL\CustomerDetails\StandingOrderDao.cs" />
     <Compile Include="DAL\CustomerDetails\BillSmsInquiryDao.cs" />
     <Compile Include="DAL\CustomerDetails\OrdinaryTransactionHistoryDao.cs" />
+    <Compile Include="DAL\CustomerDetails\WriteOffRecordsDao.cs" />
     <Compile Include="DAL\Dashboard\SolarBulkCustomersDao.cs" />
     <Compile Include="DAL\Dashboard\SolarOrdinaryCustomersDao.cs" />
     <Compile Include="DAL\Analysis\SolarAgeAnalysisDao.cs" />
@@ -1046,6 +1047,7 @@
     <Compile Include="Models\CustomerDetails\StandingOrderModel.cs" />
     <Compile Include="Models\CustomerDetails\BillSmsInquiryModel.cs" />
     <Compile Include="Models\CustomerDetails\CustomerInformationModel.cs" />
+    <Compile Include="Models\CustomerDetails\WriteOffRecord.cs" />
     <Compile Include="Services\CustomerDetails\CustomerInformationService.cs" />
     <Compile Include="Models\Dashboard\SolarBulkCustomersModel.cs" />
     <Compile Include="Models\Dashboard\SolarOrdinaryCustomersModel.cs" />

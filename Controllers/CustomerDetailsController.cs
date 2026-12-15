@@ -27,6 +27,27 @@ namespace MISReports_Api.Controllers
             _paymentInquiryDao = new PaymentInquiryDao();
         }
 
+        [HttpGet]
+        [Route("write-off-records")]
+        public IHttpActionResult GetWriteOffRecords([FromUri] string areaCode = null)
+        {
+            if (string.IsNullOrWhiteSpace(areaCode)) return BadRequest("Select an area.");
+
+            try
+            {
+                var records = new WriteOffRecordsDao().GetRecords(areaCode.Trim());
+                if (records == null)
+                    return Content(HttpStatusCode.NotFound, new { errorMessage = "No province billing server was found for the selected area." });
+
+                return Ok(new { data = records, errorMessage = (string)null });
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "Write Off Records query failed.");
+                return Content(HttpStatusCode.ServiceUnavailable, new { errorMessage = "Unable to retrieve write-off records for the selected area." });
+            }
+        }
+
         [HttpPost]
         [Route("customer-information/months")]
         public Task<IHttpActionResult> GetCustomerInformationMonths(
