@@ -441,6 +441,7 @@
     <Compile Include="Controllers\Inventory\IssueReceiptWPController.cs" />
     <Compile Include="Controllers\Inventory\IssuesRaisedForJobsController.cs" />
     <Compile Include="Controllers\Inventory\MaterialFlowController.cs" />
+    <Compile Include="Controllers\Inventory\MaterialFlowProvStoresController.cs" />
     <Compile Include="Controllers\Inventory\IssueSummaryProvinceController.cs" />
     <Compile Include="Controllers\Inventory\MaterialMasterController.cs" />
     <Compile Include="Controllers\Inventory\ProvinceQtyOnHandCrossTabController.cs" />
@@ -706,6 +707,7 @@
     <Compile Include="DAL\Inventory\IssueReceiptWPDAL.cs" />
     <Compile Include="DAL\Inventory\IssuesRaisedForJobsDAL.cs" />
     <Compile Include="DAL\Inventory\MaterialFlowDAL.cs" />
+    <Compile Include="DAL\Inventory\MaterialFlowProvStoresDAL.cs" />
     <Compile Include="DAL\Inventory\IssueSummaryProvinceDAL.cs" />
     <Compile Include="DAL\Inventory\MaterialMasterDAL.cs" />
     <Compile Include="DAL\Inventory\ProvinceQtyOnHandCrossTabRepository.cs" />
@@ -864,6 +866,7 @@
     <Compile Include="Models\Inventory\GrnRaisedForPurchasingModels.cs" />
     <Compile Include="Models\Inventory\IssuesRaisedForJobsModel.cs" />
     <Compile Include="Models\Inventory\MaterialFlowModel.cs" />
+    <Compile Include="Models\Inventory\MaterialFlowProvStoresModel.cs" />
     <Compile Include="Models\Inventory\IssueSummaryProvinceModel.cs" />
     <Compile Include="Models\Inventory\MaterialMasterModel.cs" />
     <Compile Include="Models\Inventory\IssueReceiptWPModel.cs" />

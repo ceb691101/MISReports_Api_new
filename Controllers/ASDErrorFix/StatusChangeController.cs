@@ -743,6 +743,87 @@ namespace MISReports_Api.Controllers
             }
         }
 
+        // POST /api/asdfix/pcestdmtreturnedzero  (ASD Error Fix - MITFIN: Update PCESTDMT returned qty/cost to 0)
+        // Body: { "asdNo": "123", "materialCode": "...", "estimateNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("pcestdmtreturnedzero")]
+        public IHttpActionResult PcestdmtReturnedZero([FromBody] PcestdmtReturnedZeroRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.MaterialCode, "Material Code", out string materialCode, out error)
+                || !TryRequireCode(request.EstimateNo, "Estimate No", out string estimateNo, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().PcestdmtReturnedZero(asdNo, materialCode, estimateNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "PcestdmtReturnedZero failed. asdNo={asdNo}, estimateNo={estimateNo}, materialCode={materialCode}, epfNo={epfNo}",
+                    request.AsdNo, request.EstimateNo, request.MaterialCode, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "PCESTDMT could not be updated. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
+        // POST /api/asdfix/intrhmtinpodmtstatus  (ASD Error Fix - MITFIN: Update INTRHMT/INPODMT Status)
+        // Body: { "asdNo": "123", "documentNo": "...", "epfNo": "012345" }
+        [HttpPost]
+        [Route("intrhmtinpodmtstatus")]
+        public IHttpActionResult IntrhmtInpodmtStatus([FromBody] IntrhmtInpodmtStatusRequest request)
+        {
+            if (request == null)
+                return Ok(Fail("Request body is required."));
+
+            if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
+                return Ok(Fail(error));
+
+            if (!TryRequireCode(request.DocumentNo, "Document No", out string documentNo, out error))
+                return Ok(Fail(error));
+
+            if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
+                return Ok(Fail(error));
+
+            try
+            {
+                var result = new StatusChangeDAL().IntrhmtInpodmtStatus(asdNo, documentNo, epfNo);
+                return Ok(new { data = result, errorMessage = (string)null });
+            }
+            catch (StatusChangeException ex)
+            {
+                return Ok(Fail(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "IntrhmtInpodmtStatus failed. asdNo={asdNo}, documentNo={documentNo}, epfNo={epfNo}",
+                    request.AsdNo, request.DocumentNo, request.EpfNo);
+                return Ok(new
+                {
+                    data = (object)null,
+                    errorMessage = "The INTRHMT/INPODMT status could not be updated. Nothing was saved.",
+                    errorDetails = ex.Message
+                });
+            }
+        }
+
         private static bool TryParseAsdNo(string value, out int asdNo, out string error)
         {
             error = null;
