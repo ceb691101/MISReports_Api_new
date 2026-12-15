@@ -3,6 +3,7 @@ using MISReports_Api.Models;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
+using System.Text;
 
 namespace MISReports_Api.DAL
 {
@@ -70,6 +71,7 @@ namespace MISReports_Api.DAL
             string updateSql = UpdateSqlByTable[table];
 
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Status Change: {table} {documentNo} status={status}",
                 $"Document {documentNo} was not found in {table}. Nothing was changed.",
                 (conn, tx) =>
                 {
@@ -111,6 +113,7 @@ UPDATE INWRHMTM SET status = :change_status
    AND grade_cd = :grade_cd";
 
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"INWRHMTM status={changeStatus}: {materialCode}/{costCenter}/{warehouse}/{gradeCode}",
                 $"No INWRHMTM record has material {materialCode}, cost center {costCenter}, warehouse {warehouse} and grade {gradeCode}. Nothing was changed.",
                 (conn, tx) =>
                 {
@@ -151,6 +154,7 @@ UPDATE INWRHMTM SET status = :change_status
             const string sql = "UPDATE INISSDMT SET wrh_cd = :warehouse WHERE doc_no = :document_no";
 
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"FIFO warehouse: INISSDMT {documentNo} wrh={warehouse}",
                 $"Document {documentNo} was not found in INISSDMT. Nothing was changed.",
                 (conn, tx) =>
                 {
@@ -185,6 +189,7 @@ UPDATE INWRHMTM SET status = :change_status
             const string sql = "UPDATE INTRHMT SET rc_from = :rc_from WHERE doc_no = :doc_no";
 
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"RC-From: INTRHMT {documentNo} rc_from={rcFrom}",
                 $"Document {documentNo} was not found in INTRHMT. Nothing was changed.",
                 (conn, tx) =>
                 {
@@ -219,6 +224,7 @@ UPDATE INWRHMTM SET status = :change_status
             const string sql = "UPDATE GLTRNSIT SET gen = :gen WHERE doc_no = :doc_no";
 
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Gen: GLTRNSIT {documentNo} gen={gen}",
                 $"Document {documentNo} was not found in GLTRNSIT. Nothing was changed.",
                 (conn, tx) =>
                 {
@@ -253,6 +259,7 @@ UPDATE INWRHMTM SET status = :change_status
             const string sql = "UPDATE INTRHMT SET exp_cd = :exp_cd, sub_ac = :sub_ac WHERE doc_no = :doc_no";
 
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Exp/sub a/c: INTRHMT {documentNo} exp={expCode} sub={subAccount}",
                 $"Document {documentNo} was not found in INTRHMT. Nothing was changed.",
                 (conn, tx) =>
                 {
@@ -291,6 +298,7 @@ UPDATE INWRHMTM SET status = :change_status
             string updateSql = RevNoSqlByTable[table];
 
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Rev no: {table} {documentNo}/{sequenceNo} rev={revisionNo:0}",
                 $"Document {documentNo} with sequence no. {sequenceNo} was not found in {table}. Nothing was changed.",
                 (conn, tx) =>
                 {
@@ -334,6 +342,7 @@ UPDATE INWRHMTM SET status = :change_status
 
             int paymentRows = 0;
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Cancel return cheque: PIV {pivNo}",
                 $"PIV {pivNo} was not found in PIV_DETAIL. Nothing was changed.",
                 (conn, tx) =>
                 {
@@ -389,6 +398,7 @@ UPDATE piv_payment SET cheque_no = :correct_cheque_no
    AND cheque_no = :old_cheque_no";
 
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Correct cheque no: PIV {pivNo} {oldChequeNo}->{correctChequeNo}",
                 $"PIV {pivNo} has no cheque payment with cheque no. {oldChequeNo}. Nothing was changed.",
                 (conn, tx) =>
                 {
@@ -432,6 +442,7 @@ UPDATE piv_detail SET status = 'D'
    AND piv_amount = 0";
 
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Cancel PIV: ref {referenceNo}",
                 $"No PIV with reference no. {referenceNo}, status P and amount 0 was found. Nothing was changed.",
                 (conn, tx) =>
                 {
@@ -467,6 +478,7 @@ UPDATE piv_detail SET status = 'D'
             const string sql = "UPDATE piv_detail SET status = 'A' WHERE reference_no = :ref_no AND status = 'D'";
 
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Cancel deleted PIV: ref {referenceNo}",
                 $"No deleted PIV (status D) with reference no. {referenceNo} was found. Nothing was changed.",
                 (conn, tx) =>
                 {
@@ -504,6 +516,7 @@ UPDATE piv_detail SET status = 'D'
 
             int refundRows = 0;
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Cancel refund request: PIV {pivNo}",
                 $"PIV {pivNo} has no refund request (status FR) in PIV_DETAIL. Nothing was changed.",
                 (conn, tx) =>
                 {
@@ -558,6 +571,7 @@ UPDATE piv_detail SET status = 'D'
 
             int dashboardRows = 0;
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Estimate status: {estimateNo} status={status}",
                 $"Estimate {estimateNo} was not found in PCESTHTT. Nothing was changed.",
                 (conn, tx) =>
                 {
@@ -610,6 +624,7 @@ UPDATE piv_detail SET status = 'D'
 
             int dashboardRows = 0;
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Job status: {projectNo} status=57",
                 $"Project {projectNo} was not found in PCESTHMT. Nothing was changed.",
                 (conn, tx) =>
                 {
@@ -662,6 +677,7 @@ UPDATE piv_detail SET status = 'D'
             const string sql = "UPDATE sauserm SET user_level = :user_level WHERE user_id = :user_id";
 
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"User level: {accountUserId} level={level}",
                 $"User {accountUserId} was not found in SAUSERM. Nothing was changed.",
                 (conn, tx) =>
                 {
@@ -705,6 +721,7 @@ UPDATE piv_detail SET status = 'D'
 
             int pcestdmtRows = 0, appRefRows = 0, pcesthttRows = 0;
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Delete job no: estimate {estimateNo}",
                 $"Estimate {estimateNo} has no job in PCESTHMT with status 22. Nothing was changed.",
                 (conn, tx) =>
                 {
@@ -757,6 +774,7 @@ UPDATE piv_detail SET status = 'D'
             const string sql = "UPDATE pcesthtt SET cat_cd = :cat_code WHERE estimate_no = :estimate_no";
 
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
+                $"Category code: {estimateNo} cat_cd={categoryCode}",
                 $"Estimate {estimateNo} was not found in PCESTHTT. Nothing was changed.",
                 (conn, tx) =>
                 {
@@ -792,12 +810,37 @@ UPDATE piv_detail SET status = 'D'
             public int RowsUpdated;
         }
 
+        /// <summary>Size of ASD_FIX.MESSAGE (VARCHAR2(50)). Change this if the column is widened.</summary>
+        private const int AuditMessageMaxBytes = 50;
+
+        /// <summary>
+        /// Shortens a trace message to fit ASD_FIX.MESSAGE, ending with "..." when it was cut.
+        /// Counts UTF-8 bytes, so it also fits a byte-sized column when the text is not plain ASCII.
+        /// </summary>
+        private static string FitAuditMessage(string message)
+        {
+            string text = string.IsNullOrWhiteSpace(message) ? "ASD fix" : message.Trim();
+            if (Encoding.UTF8.GetByteCount(text) <= AuditMessageMaxBytes)
+                return text;
+
+            const string ellipsis = "...";
+            int length = text.Length;
+            while (length > 0 && Encoding.UTF8.GetByteCount(text.Substring(0, length)) + ellipsis.Length > AuditMessageMaxBytes)
+                length--;
+            // Do not cut between the two halves of a surrogate pair.
+            if (length > 0 && char.IsHighSurrogate(text[length - 1]))
+                length--;
+            return text.Substring(0, length) + ellipsis;
+        }
+
         /// <summary>
         /// Runs one ASD fix in a transaction: looks up the user's role, runs the update
         /// (which returns the rows it changed), and records the change in ASD_FIX.
         /// Zero rows changed, or any error, rolls everything back.
+        /// <paramref name="message"/> says what the fix changed and is stored in ASD_FIX.MESSAGE
+        /// as a trace, shortened to fit the column if needed.
         /// </summary>
-        private AsdFixAudit RunWithAudit(int asdNo, string pfNo, string notFoundMessage,
+        private AsdFixAudit RunWithAudit(int asdNo, string pfNo, string message, string notFoundMessage,
             Func<OracleConnection, OracleTransaction, int> runUpdate)
         {
             using (var conn = new OracleConnection(_connectionString))
@@ -835,8 +878,8 @@ UPDATE piv_detail SET status = 'D'
                         }
 
                         using (var cmd = new OracleCommand(@"
-INSERT INTO asd_fix (asd_fix_id, asd_no, pfno, user_id, add_date)
-VALUES (:asd_fix_id, :asd_no, :pfno, :user_id, SYSDATE)", conn))
+INSERT INTO asd_fix (asd_fix_id, asd_no, pfno, user_id, add_date, message)
+VALUES (:asd_fix_id, :asd_no, :pfno, :user_id, SYSDATE, :message)", conn))
                         {
                             cmd.BindByName = true;
                             cmd.Transaction = tx;
@@ -844,6 +887,7 @@ VALUES (:asd_fix_id, :asd_no, :pfno, :user_id, SYSDATE)", conn))
                             cmd.Parameters.Add("asd_no", OracleDbType.Int32).Value = asdNo;
                             cmd.Parameters.Add("pfno", OracleDbType.Char).Value = pfNo;
                             cmd.Parameters.Add("user_id", OracleDbType.Char).Value = roleId;
+                            cmd.Parameters.Add("message", OracleDbType.Varchar2).Value = FitAuditMessage(message);
                             cmd.ExecuteNonQuery();
                         }
 
