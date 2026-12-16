@@ -15,6 +15,8 @@ namespace MISReports_Api.Models
     {
         public int AsdFixId { get; set; }
         public int AsdNo { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousStatus { get; set; }
         public string TableName { get; set; }
         public string DocumentNo { get; set; }
         public int Status { get; set; }
@@ -51,6 +53,8 @@ namespace MISReports_Api.Models
     {
         public int AsdFixId { get; set; }
         public int AsdNo { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousWarehouse { get; set; }
         public string Warehouse { get; set; }
         public string DocumentNo { get; set; }
         public int RowsUpdated { get; set; }
@@ -73,6 +77,8 @@ namespace MISReports_Api.Models
     {
         public int AsdFixId { get; set; }
         public int AsdNo { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousRcFrom { get; set; }
         public long RcFrom { get; set; }
         public string DocumentNo { get; set; }
         public int RowsUpdated { get; set; }
@@ -95,6 +101,8 @@ namespace MISReports_Api.Models
     {
         public int AsdFixId { get; set; }
         public int AsdNo { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousGen { get; set; }
         public string Gen { get; set; }
         public string DocumentNo { get; set; }
         public int RowsUpdated { get; set; }
@@ -119,6 +127,10 @@ namespace MISReports_Api.Models
     {
         public int AsdFixId { get; set; }
         public int AsdNo { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousExpCode { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousSubAccount { get; set; }
         public string ExpCode { get; set; }
         public string SubAccount { get; set; }
         public string DocumentNo { get; set; }
@@ -146,6 +158,8 @@ namespace MISReports_Api.Models
     {
         public int AsdFixId { get; set; }
         public int AsdNo { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousRevisionNo { get; set; }
         public string TableName { get; set; }
         /// <summary>Sent as text: up to 20 digits is more than a JavaScript number holds exactly.</summary>
         public string RevisionNo { get; set; }
@@ -169,6 +183,10 @@ namespace MISReports_Api.Models
     {
         public int AsdFixId { get; set; }
         public int AsdNo { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousDetailStatus { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousPaymentStatus { get; set; }
         public string PivNo { get; set; }
         /// <summary>PIV_DETAIL rows set to status 'Q'.</summary>
         public int DetailRowsUpdated { get; set; }
@@ -217,6 +235,8 @@ namespace MISReports_Api.Models
     {
         public int AsdFixId { get; set; }
         public int AsdNo { get; set; }
+        /// <summary>PIV numbers that were changed.</summary>
+        public string PivNos { get; set; }
         public string ReferenceNo { get; set; }
         public int RowsUpdated { get; set; }
         public string PfNo { get; set; }
@@ -237,6 +257,8 @@ namespace MISReports_Api.Models
     {
         public int AsdFixId { get; set; }
         public int AsdNo { get; set; }
+        /// <summary>PIV numbers that were changed.</summary>
+        public string PivNos { get; set; }
         public string ReferenceNo { get; set; }
         public int RowsUpdated { get; set; }
         public string PfNo { get; set; }
@@ -279,6 +301,10 @@ namespace MISReports_Api.Models
     {
         public int AsdFixId { get; set; }
         public int AsdNo { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousPcesthttStatus { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousDashboardStatus { get; set; }
         public string EstimateNo { get; set; }
         public string Status { get; set; }
         /// <summary>DASHBOARD rows updated.</summary>
@@ -302,6 +328,10 @@ namespace MISReports_Api.Models
     {
         public int AsdFixId { get; set; }
         public int AsdNo { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousPcesthmtStatus { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousDashboardStatus { get; set; }
         public string ProjectNo { get; set; }
         /// <summary>Status the job was set to (always 57).</summary>
         public int Status { get; set; }
@@ -328,6 +358,8 @@ namespace MISReports_Api.Models
     {
         public int AsdFixId { get; set; }
         public int AsdNo { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousLevel { get; set; }
         /// <summary>SAUSERM.USER_ID of the account that was changed.</summary>
         public string AccountUserId { get; set; }
         public string Level { get; set; }
@@ -350,6 +382,14 @@ namespace MISReports_Api.Models
     {
         public int AsdFixId { get; set; }
         public int AsdNo { get; set; }
+        /// <summary>Project (job) no. of the deleted PCESTHMT row.</summary>
+        public string DeletedJobNo { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousApplicationReferenceProjectNo { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousPcesthttStatus { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousPcesthttProjectNo { get; set; }
         public string EstimateNo { get; set; }
         /// <summary>PCESTHMT rows (status 22) deleted.</summary>
         public int PcesthmtRowsDeleted { get; set; }
@@ -377,9 +417,62 @@ namespace MISReports_Api.Models
     {
         public int AsdFixId { get; set; }
         public int AsdNo { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousCategoryCode { get; set; }
         public string EstimateNo { get; set; }
         public string CategoryCode { get; set; }
         public int RowsUpdated { get; set; }
+        public string PfNo { get; set; }
+        public string UserId { get; set; }
+    }
+
+    /// <summary>Request body for POST /api/asdfix/pcestdmtreturnedzero (ASD Error Fix - MITFIN).</summary>
+    public class PcestdmtReturnedZeroRequest
+    {
+        public string AsdNo { get; set; }
+        public string MaterialCode { get; set; }
+        public string EstimateNo { get; set; }
+        /// <summary>EPF number of the logged-in user (stored in ASD_FIX.PFNO).</summary>
+        public string EpfNo { get; set; }
+    }
+
+    public class PcestdmtReturnedZeroResult
+    {
+        public int AsdFixId { get; set; }
+        public int AsdNo { get; set; }
+        /// <summary>RETURNED_QTY before the fix ("Not set" if it was NULL).</summary>
+        public string PreviousReturnedQty { get; set; }
+        /// <summary>RETURNED_COST before the fix ("Not set" if it was NULL).</summary>
+        public string PreviousReturnedCost { get; set; }
+        public string MaterialCode { get; set; }
+        public string EstimateNo { get; set; }
+        public int RowsUpdated { get; set; }
+        public string PfNo { get; set; }
+        public string UserId { get; set; }
+    }
+
+    /// <summary>Request body for POST /api/asdfix/intrhmtinpodmtstatus (ASD Error Fix - MITFIN).</summary>
+    public class IntrhmtInpodmtStatusRequest
+    {
+        public string AsdNo { get; set; }
+        public string DocumentNo { get; set; }
+        /// <summary>EPF number of the logged-in user (stored in ASD_FIX.PFNO).</summary>
+        public string EpfNo { get; set; }
+    }
+
+    public class IntrhmtInpodmtStatusResult
+    {
+        public int AsdFixId { get; set; }
+        public int AsdNo { get; set; }
+        /// <summary>INTRHMT.STATUS before the fix ("Not set" if it was NULL).</summary>
+        public string PreviousIntrhmtStatus { get; set; }
+        /// <summary>INPODMT.STATUS before the fix ("No record" if the batch had no row).</summary>
+        public string PreviousInpodmtStatus { get; set; }
+        public string DocumentNo { get; set; }
+        /// <summary>Status both tables were set to (always 1).</summary>
+        public int Status { get; set; }
+        public int IntrhmtRowsUpdated { get; set; }
+        public int InpodmtRowsUpdated { get; set; }
         public string PfNo { get; set; }
         public string UserId { get; set; }
     }
@@ -388,6 +481,8 @@ namespace MISReports_Api.Models
     {
         public int AsdFixId { get; set; }
         public int AsdNo { get; set; }
+        /// <summary>Value before the fix ("Not set" if it was NULL, "No record" if no row matched).</summary>
+        public string PreviousStatus { get; set; }
         public string MaterialCode { get; set; }
         public string CostCenter { get; set; }
         public string Warehouse { get; set; }
