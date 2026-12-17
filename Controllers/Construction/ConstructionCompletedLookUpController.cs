@@ -53,5 +53,45 @@ namespace MISReports_Api.Controllers
                 return InternalServerError(new Exception($"Database error: {ex.Message}", ex));
             }
         }
+
+        // GET: /api/constructioncompleted/lookups/contractors/{deptId}
+        [HttpGet]
+        [Route("contractors/{deptId}")]
+        public IHttpActionResult GetContractors(string deptId)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(deptId))
+                    return BadRequest("deptId is required.");
+
+                var data = _dal.GetContractors(deptId.Trim());
+                return Ok(new { success = true, message = data.Any() ? "Data retrieved successfully" : "No records found", data });
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "GetContractors failed. deptId={deptId}", deptId);
+                return InternalServerError(new Exception($"Database error: {ex.Message}", ex));
+            }
+        }
+
+        // GET: /api/constructioncompleted/lookups/es/{deptId}
+        [HttpGet]
+        [Route("es/{deptId}")]
+        public IHttpActionResult GetEs(string deptId)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(deptId))
+                    return BadRequest("deptId is required.");
+
+                var data = _dal.GetEs(deptId.Trim());
+                return Ok(new { success = true, message = data.Any() ? "Data retrieved successfully" : "No records found", data });
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "GetEs failed. deptId={deptId}", deptId);
+                return InternalServerError(new Exception($"Database error: {ex.Message}", ex));
+            }
+        }
     }
 }
