@@ -79,5 +79,47 @@ namespace MISReports_Api.DAL
 
             return result;
         }
+
+        public List<string> GetContractors(string deptId)
+        {
+            return GetDistinctByDept(@"
+                SELECT DISTINCT con_by AS val
+                FROM pcinitialdata
+                WHERE con_by IS NOT NULL AND con_by <> 'null'
+                  AND TRIM(dept_id) = TRIM(:deptid)
+                ORDER BY 1", deptId);
+        }
+
+        public List<string> GetEs(string deptId)
+        {
+            return GetDistinctByDept(@"
+                SELECT DISTINCT sup_by AS val
+                FROM pcinitialdata
+                WHERE sup_by IS NOT NULL AND sup_by <> 'null'
+                  AND TRIM(dept_id) = TRIM(:deptid)
+                ORDER BY 1", deptId);
+        }
+
+        private List<string> GetDistinctByDept(string query, string deptId)
+        {
+            var result = new List<string>();
+            using (var conn = new OracleConnection(_connectionString))
+            using (var cmd = new OracleCommand(query, conn))
+            {
+                cmd.CommandType = CommandType.Text;
+                cmd.BindByName = true;
+                cmd.Parameters.Add(new OracleParameter("deptid", OracleDbType.Varchar2) { Value = deptId });
+                conn.Open();
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        if (reader["val"] != DBNull.Value)
+                            result.Add(reader["val"].ToString().Trim());
+                    }
+                }
+            }
+            return result;
+        }
     }
 }
