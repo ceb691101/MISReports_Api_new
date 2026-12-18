@@ -19,10 +19,10 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
     ///   n.bill_cycle = selected cycle + 1
     ///   n.post_date  = 1st to 10th (whole day) of the month of the next bill cycle
     ///
-    /// Solar Type -> net_type (RepIdNo 257 mapping):
-    ///   Net Accounting -> '2','3'   (combined into one row per tariff category)
-    ///   Net Plus       -> '4'
-    ///   Net Plus Plus  -> '5'
+    /// Solar Type -> net_type (same as the original PUCSL report, RepIdNo 58):
+    ///   Net Accounting -> '2','5'   (combined into one row per tariff category)
+    ///   Net Plus       -> '3'
+    ///   Net Plus Plus  -> '4'
     ///   All            -> one separate group per Solar Type above
     ///
     /// Queries select tariff_code and net_type; each tariff_code is mapped to its
@@ -37,9 +37,9 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
         private static readonly string[] TrackedRates = { "15.50", "22", "34.50", "37", "23.18", "27.06" };
         private const string TrackedRateList = "('15.50','22','34.50','37','23.18','27.06')";
 
-        private static readonly SolarTypeGroup NetAccounting = new SolarTypeGroup("Net Accounting", "2", "3");
-        private static readonly SolarTypeGroup NetPlus = new SolarTypeGroup("Net Plus", "4");
-        private static readonly SolarTypeGroup NetPlusPlus = new SolarTypeGroup("Net Plus Plus", "5");
+        private static readonly SolarTypeGroup NetAccounting = new SolarTypeGroup("Net Accounting", "2", "5");
+        private static readonly SolarTypeGroup NetPlus = new SolarTypeGroup("Net Plus", "3");
+        private static readonly SolarTypeGroup NetPlusPlus = new SolarTypeGroup("Net Plus Plus", "4");
 
         // Variable capacity ranges, as in the original Variable report:
         // gen_cap > Min AND gen_cap <= Max, or gen_cap > Min when there is no Max.
@@ -540,7 +540,7 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 Ordered.Add(row);
             }
 
-            /// <summary>Net types 2 and 3 both resolve to the single Net Accounting row.</summary>
+            /// <summary>Net types 2 and 5 both resolve to the single Net Accounting row.</summary>
             public T Find(string netType, string category)
             {
                 if (netType == null || !_groupByNetType.TryGetValue(netType, out var group)) return null;
