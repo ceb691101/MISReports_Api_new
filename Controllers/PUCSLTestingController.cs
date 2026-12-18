@@ -13,6 +13,7 @@ namespace MISReports_Api.Controllers
         private static readonly NLog.Logger logger = NLog.LogManager.GetCurrentClassLogger();
         private readonly FixedSolarDataTestingDao _fixedDao = new FixedSolarDataTestingDao();
         private readonly VariableSolarDataTestingDao _variableDao = new VariableSolarDataTestingDao();
+        private readonly SolarConnectionSummaryDifferentDao _differentDao = new SolarConnectionSummaryDifferentDao();
 
         [HttpPost]
         [Route("pucsl-testing/solarConnections")]
@@ -34,6 +35,9 @@ namespace MISReports_Api.Controllers
                         return Ok(JObject.FromObject(new { data = _fixedDao.GetFixedSolarDataTestingReport(request), errorMessage = (string)null }));
                     case PUCSLReportType.VariableSolarData:
                         return Ok(JObject.FromObject(new { data = _variableDao.GetVariableSolarDataTestingReport(request), errorMessage = (string)null }));
+                    case PUCSLReportType.SolarConnectionSummaryDifferent:
+                        // RepIdNo 257 - Solar Connection Summary (Different)
+                        return Ok(JObject.FromObject(new { data = _differentDao.GetReport(request), errorMessage = (string)null }));
                     default:
                         return Ok(JObject.FromObject(new { data = (object)null, errorMessage = "Only FixedSolarData and VariableSolarData are available in PUCSL Testing." }));
                 }
