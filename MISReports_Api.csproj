@@ -957,6 +957,7 @@
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\FixedSolarDataTestingDao.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\NetMeteringDao.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\RawDataForSolarDao.cs" />
+    <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\SolarConnectionSummaryDifferentDao.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\SolarDataUNTCalculationDao.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\TotalSolarCustomersDao.cs" />
     <Compile Include="DAL\PUCSLReports\PUCSLSolarConnection\VariableSolarDataDao.cs" />

@@ -38,7 +38,14 @@ namespace MISReports_Api.Models.PUCSLReports.PUCSLSolarConnection
         VariableSolarData,
         TotalSolarCustomers,
         RawDataForSolar,
-        NetMetering
+        NetMetering,
+
+        /// <summary>
+        /// PUCSL Testing report RepIdNo 257 (Solar Connection Summary (Different)).
+        /// Only handled by PUCSLTestingController; the Fixed / Variable choice
+        /// is carried in PUCSLRequest.SelectedReportType.
+        /// </summary>
+        SolarConnectionSummaryDifferent
     }
 
     // ====================================================================
@@ -72,6 +79,18 @@ namespace MISReports_Api.Models.PUCSLReports.PUCSLSolarConnection
 
         /// <summary>Net-metering scheme filter.</summary>
         public SolarNetType SolarType { get; set; }
+
+        /// <summary>
+        /// RepIdNo 257 only: the user-selected cycle, used as calc_cycle.
+        /// Other reports do not send it.
+        /// </summary>
+        public string CalcCycle { get; set; }
+
+        /// <summary>
+        /// RepIdNo 257 only: FixedSolarData or VariableSolarData.
+        /// Other reports do not send it.
+        /// </summary>
+        public PUCSLReportType? SelectedReportType { get; set; }
     }
 
     public static class SolarNetTypeHelper
