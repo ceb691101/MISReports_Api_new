@@ -143,6 +143,13 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                     row.OrdinaryKwhOthers = row.KwhOthers;
                 }
 
+                ApplyJournals(request, period, groups, rows, JournalScheme.Fixed, (row, j) =>
+                {
+                    row.JournalAmount = j.Amount;
+                    row.JournalUnits = j.Units;
+                    row.JournalEntriesWithoutRate = j.EntriesWithoutRate;
+                });
+
                 logger.Info($"RepIdNo 257 Fixed: {rows.Ordered.Count} rows");
                 return rows.Ordered;
             }
@@ -172,8 +179,52 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                         range.Apply(r.Row, Convert.ToInt32(r.Values[0]), Convert.ToDecimal(r.Values[1]), Convert.ToDecimal(r.Values[2]));
                 }
 
+                ApplyJournals(request, period, groups, rows, JournalScheme.Variable, (row, j) =>
+                {
+                    row.JournalAmount = j.Amount;
+                    row.JournalUnits = j.Units;
+                    row.JournalEntriesWithoutRate = j.EntriesWithoutRate;
+                });
+
                 logger.Info($"RepIdNo 257 Variable: {rows.Ordered.Count} rows");
                 return rows.Ordered;
+            }
+        }
+
+        // ================================================================
+        //  JOURNALS
+        // ================================================================
+
+        /// <summary>
+        /// Journal Amount / Units (Journals document Ordinary SQL, joined on n.calc_cycle = p.bill_cycle)
+        /// for the RepIdNo 257 population: calc_cycle C, bill_cycle C+1 and the 1st-10th post_date
+        /// window, one lookup per Solar Type group so each keeps its RepIdNo 257 net types.
+        /// Ordinary only, as is the rest of this report.
+        /// </summary>
+        private static void ApplyJournals<T>(PUCSLRequest request, ReportPeriod period, List<SolarTypeGroup> groups,
+            ReportRows<T> rows, JournalScheme scheme, Action<T, (decimal Amount, decimal Units, int EntriesWithoutRate)> apply) where T : class
+        {
+            string extra = string.Format(CultureInfo.InvariantCulture, " AND n.bill_cycle = {0}", period.BillCycle) +
+                           $" AND n.post_date >= DATETIME({period.PostDateFrom:yyyy-MM-dd} 00:00:00) YEAR TO SECOND" +
+                           $" AND n.post_date < DATETIME({period.PostDateToExclusive:yyyy-MM-dd} 00:00:00) YEAR TO SECOND";
+
+            foreach (var group in groups)
+            {
+                var totals = SolarJournalTotalsTestingDao.GetByTariffCategory(new JournalFilter
+                {
+                    Scheme = scheme,
+                    ReportCategory = request.ReportCategory,
+                    TypeCode = request.TypeCode,
+                    Cycle = period.CalcCycle,
+                    OrdinaryNetTypes = group.NetTypes,
+                    OrdinaryExtraCondition = extra,
+                    BulkNetTypes = null
+                });
+                foreach (var entry in totals)
+                {
+                    T row = rows.Find(group.NetTypes[0], entry.Key);
+                    if (row != null) apply(row, entry.Value);
+                }
             }
         }
 
