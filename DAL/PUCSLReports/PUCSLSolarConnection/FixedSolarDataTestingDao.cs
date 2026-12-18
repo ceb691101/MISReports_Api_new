@@ -156,7 +156,7 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 string rowMonth = bcParts.Length > 0 ? MonthNameToNumber(bcParts[0]) : monthYear;
                 string rowYear = bcParts.Length > 1 ? bcParts[1] : "";
 
-                var journalTotals = SolarJournalTotalsTestingDao.GetByTariffCategory(request);
+                var journalTotals = SolarJournalTotalsTestingDao.GetByTariffCategory(BuildJournalFilter(request, bcInt));
                 foreach (var tc in categories)
                 {
                     journalTotals.TryGetValue(tc.TariffCat, out var journals);
@@ -275,6 +275,35 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 logger.Error(ex, "Error in GetFixedSolarDataReport");
                 throw;
             }
+        }
+
+        /// <summary>
+        /// Journal lookup for one Report 244 cycle (Journals document SQL). Ordinary: this cycle's
+        /// calc_cycle and the same full-calendar-month post_date window as the other Ordinary
+        /// columns. Bulk: bill_cycle only (Bulk post_date is not populated). Net types follow the
+        /// existing Report 244 mapping.
+        /// </summary>
+        private JournalFilter BuildJournalFilter(PUCSLRequest request, int cycle)
+        {
+            string[] netTypes;
+            switch (request.SolarType)
+            {
+                case SolarNetType.NetPlus: netTypes = new[] { "3" }; break;
+                case SolarNetType.NetPlusPlus: netTypes = new[] { "4" }; break;
+                default: netTypes = new[] { "2", "5" }; break;
+            }
+            return new JournalFilter
+            {
+                Scheme = JournalScheme.Fixed,
+                ReportCategory = request.ReportCategory,
+                TypeCode = request.TypeCode,
+                Cycle = cycle,
+                OrdinaryNetTypes = netTypes,
+                OrdinaryExtraCondition =
+                    $" AND n.post_date >= DATETIME({_periodStart:yyyy-MM-dd} 00:00:00) YEAR TO SECOND" +
+                    $" AND n.post_date < DATETIME({_periodEndExclusive:yyyy-MM-dd} 00:00:00) YEAR TO SECOND",
+                BulkNetTypes = netTypes
+            };
         }
 
         // ================================================================
