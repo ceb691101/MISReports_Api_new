@@ -75,10 +75,9 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
 
 
         /// <summary>
-        /// Report 244 covers the previous cycle and the selected cycle. Each cycle is calculated
-        /// on its own with the original Report 58 logic (Ordinary: its calc_cycle and its own
-        /// calendar month of post_date; Bulk: its bill_cycle). Rows are returned per cycle, tagged
-        /// with BillCycle, previous cycle first; the frontend adds the two cycles together.
+        /// Report 244 covers only the bill cycle the user selects, calculated with the original
+        /// Report 58 logic (Ordinary: its calc_cycle and its own calendar month of post_date;
+        /// Bulk: its bill_cycle). Rows are tagged with BillCycle.
         /// </summary>
         public List<FixedSolarDataTestingModel> GetFixedSolarDataTestingReport(PUCSLRequest request)
         {
@@ -92,12 +91,12 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
             return allRows;
         }
 
-        // Previous cycle, then the selected cycle.
+        // The selected cycle only (the previous cycle is no longer included).
         private static string[] ReportCycles(string billCycle)
         {
-            if (!int.TryParse(billCycle, out int selected) || selected <= 2)
+            if (!int.TryParse(billCycle, out int selected) || selected <= 1)
                 throw new ArgumentException("A valid bill cycle is required.");
-            return new[] { (selected - 1).ToString(), selected.ToString() };
+            return new[] { selected.ToString() };
         }
 
         private static PUCSLRequest ForCycle(PUCSLRequest request, string cycle) => new PUCSLRequest
@@ -156,7 +155,7 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 string rowMonth = bcParts.Length > 0 ? MonthNameToNumber(bcParts[0]) : monthYear;
                 string rowYear = bcParts.Length > 1 ? bcParts[1] : "";
 
-                var journalTotals = SolarJournalTotalsTestingDao.GetByTariffCategory(BuildJournalFilter(request, bcInt));
+                var journalTotals = GetJournalTotals(request, bcInt);
                 foreach (var tc in categories)
                 {
                     journalTotals.TryGetValue(tc.TariffCat, out var journals);
@@ -278,13 +277,27 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
         }
 
         /// <summary>
-        /// Journal lookup for one Report 244 cycle (Journals document SQL). Ordinary: this cycle's
+        /// Report 244 journals (Journal Amount, Journal Units, Entries Without Rate) use only the
+        /// previous bill cycle (C-1); the selected cycle C is not included. Solar connection data
+        /// (customers, kWh, paid amount) stays on the selected cycle C only.
+        /// Example: selected 456 -> solar data 456, journals 455.
+        /// </summary>
+        private Dictionary<string, (decimal Amount, decimal Units, int EntriesWithoutRate)> GetJournalTotals(PUCSLRequest request, int selectedCycle)
+            => SolarJournalTotalsTestingDao.GetByTariffCategory(BuildJournalFilter(request, selectedCycle - 1));
+
+        /// <summary>
+        /// Journal lookup for one cycle (Report 244 passes C-1; Journals document SQL). Ordinary: this cycle's
         /// calc_cycle and the same full-calendar-month post_date window as the other Ordinary
         /// columns. Bulk: bill_cycle only (Bulk post_date is not populated). Net types follow the
         /// existing Report 244 mapping.
         /// </summary>
         private JournalFilter BuildJournalFilter(PUCSLRequest request, int cycle)
         {
+            // Full calendar month of this cycle (the cycle passed in, not the report's period).
+            DateTime month = DateTime.ParseExact(BillCycleHelper.ConvertToMonthYear(cycle), "MMM yy", CultureInfo.InvariantCulture);
+            var monthStart = new DateTime(month.Year, month.Month, 1);
+            var monthEndExclusive = monthStart.AddMonths(1);
+
             string[] netTypes;
             switch (request.SolarType)
             {
@@ -300,8 +313,8 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 Cycle = cycle,
                 OrdinaryNetTypes = netTypes,
                 OrdinaryExtraCondition =
-                    $" AND n.post_date >= DATETIME({_periodStart:yyyy-MM-dd} 00:00:00) YEAR TO SECOND" +
-                    $" AND n.post_date < DATETIME({_periodEndExclusive:yyyy-MM-dd} 00:00:00) YEAR TO SECOND",
+                    $" AND n.post_date >= DATETIME({monthStart:yyyy-MM-dd} 00:00:00) YEAR TO SECOND" +
+                    $" AND n.post_date < DATETIME({monthEndExclusive:yyyy-MM-dd} 00:00:00) YEAR TO SECOND",
                 BulkNetTypes = netTypes
             };
         }
