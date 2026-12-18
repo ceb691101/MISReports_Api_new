@@ -74,16 +74,44 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
         }
 
 
+        /// <summary>
+        /// Report 244 covers the previous cycle and the selected cycle. Each cycle is calculated
+        /// on its own with the original Report 58 logic (Ordinary: its calc_cycle and its own
+        /// calendar month of post_date; Bulk: its bill_cycle). Rows are returned per cycle, tagged
+        /// with BillCycle, previous cycle first; the frontend adds the two cycles together.
+        /// </summary>
         public List<FixedSolarDataTestingModel> GetFixedSolarDataTestingReport(PUCSLRequest request)
         {
-            var rows = GetFixedSolarDataReportForCycle(request);
-            foreach (var row in rows) row.BillCycle = request.BillCycle;
-            return rows;
+            var allRows = new List<FixedSolarDataTestingModel>();
+            foreach (string cycle in ReportCycles(request.BillCycle))
+            {
+                var rows = GetFixedSolarDataReportForCycle(ForCycle(request, cycle));
+                foreach (var row in rows) row.BillCycle = cycle;
+                allRows.AddRange(rows);
+            }
+            return allRows;
         }
+
+        // Previous cycle, then the selected cycle.
+        private static string[] ReportCycles(string billCycle)
+        {
+            if (!int.TryParse(billCycle, out int selected) || selected <= 2)
+                throw new ArgumentException("A valid bill cycle is required.");
+            return new[] { (selected - 1).ToString(), selected.ToString() };
+        }
+
+        private static PUCSLRequest ForCycle(PUCSLRequest request, string cycle) => new PUCSLRequest
+        {
+            ReportCategory = request.ReportCategory,
+            TypeCode = request.TypeCode,
+            BillCycle = cycle,
+            ReportType = request.ReportType,
+            SolarType = request.SolarType
+        };
 
         private List<FixedSolarDataTestingModel> GetFixedSolarDataReportForCycle(PUCSLRequest request)
         {
-            // Restrict the query to the calendar month represented by the selected bill cycle.
+            // Ordinary rows are restricted to the full calendar month of this cycle (post_date).
             SetPeriodFromSelectedCycle(request.BillCycle);
             var results = new List<FixedSolarDataTestingModel>();
 
@@ -128,7 +156,7 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 string rowMonth = bcParts.Length > 0 ? MonthNameToNumber(bcParts[0]) : monthYear;
                 string rowYear = bcParts.Length > 1 ? bcParts[1] : "";
 
-                var journalTotals = SolarJournalTotalsTestingDao.GetByTariffCategory(request);
+                var journalTotals = SolarJournalTotalsTestingDao.GetByTariffCategory(BuildJournalFilter(request, bcInt));
                 foreach (var tc in categories)
                 {
                     journalTotals.TryGetValue(tc.TariffCat, out var journals);
@@ -171,14 +199,56 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                     }
 
                     // ── BULK ──────────────────────────────────────────────────
-                    model.NoOfCustomers = model.OrdinaryNoOfCustomers;
-                    model.KwhAt1550 = model.OrdinaryKwhAt1550;
-                    model.KwhAt22 = model.OrdinaryKwhAt22;
-                    model.KwhAt3450 = model.OrdinaryKwhAt3450;
-                    model.KwhAt37 = model.OrdinaryKwhAt37;
-                    model.KwhAt2318 = model.OrdinaryKwhAt2318;
-                    model.KwhAt2706 = model.OrdinaryKwhAt2706;
-                    model.KwhOthers = model.OrdinaryKwhOthers;
+                    // Same as the original PUCSL report (RepIdNo 58): InformixBulkConnection,
+                    // netmtcons n + netmeter m on acc_nbr, bill_cycle = selected cycle.
+                    // No post_date filter: post_date is not populated in the bulk netmtcons table.
+                    var bulkCodes = GetBulkTariffCodes(tc.TariffCat);
+                    if (bulkCodes != null && bulkCodes.Count > 0)
+                    {
+                        // Bulk database uses padded province codes
+                        string bulkTypeCode = request.TypeCode;
+                        if (reportType == SolarReportType.Province && !string.IsNullOrEmpty(request.TypeCode) && int.TryParse(request.TypeCode, out _))
+                        {
+                            bulkTypeCode = char.IsDigit(request.TypeCode[0])
+                                ? request.TypeCode.PadLeft(2, '0')
+                                : request.TypeCode;
+                        }
+
+                        model.BulkNoOfCustomers = GetBulkAccountCount(
+                            reportType, bulkTypeCode, request.BillCycle,
+                            bulkCodes, bulkNetType1, bulkNetType2, bulkIsDouble);
+
+                        var bulkRates = GetBulkSalesByTrackedRates(
+                            reportType, bulkTypeCode, request.BillCycle,
+                            bulkCodes, bulkNetType1, bulkNetType2, bulkIsDouble);
+
+                        model.BulkKwhAt1550 = GetUnits(bulkRates, "15.50");
+                        model.BulkKwhAt22 = GetUnits(bulkRates, "22");
+                        model.BulkKwhAt3450 = GetUnits(bulkRates, "34.50");
+                        model.BulkKwhAt37 = GetUnits(bulkRates, "37");
+                        model.BulkKwhAt2318 = GetUnits(bulkRates, "23.18");
+                        model.BulkKwhAt2706 = GetUnits(bulkRates, "27.06");
+
+                        var bulkOther = GetBulkOtherSales(
+                            reportType, bulkTypeCode, request.BillCycle,
+                            bulkCodes, bulkNetType1, bulkNetType2, bulkIsDouble);
+                        model.BulkKwhOthers = bulkOther.UnitSale;
+
+                        decimal bulkPaid = 0;
+                        foreach (var kv in bulkRates) bulkPaid += kv.Value.KwhSales;
+                        bulkPaid += bulkOther.KwhSales;
+                        model.PaidAmount += bulkPaid;
+                    }
+
+                    // ── COMBINE Ordinary + Bulk ───────────────────────────────
+                    model.NoOfCustomers = model.OrdinaryNoOfCustomers + model.BulkNoOfCustomers;
+                    model.KwhAt1550 = model.OrdinaryKwhAt1550 + model.BulkKwhAt1550;
+                    model.KwhAt22 = model.OrdinaryKwhAt22 + model.BulkKwhAt22;
+                    model.KwhAt3450 = model.OrdinaryKwhAt3450 + model.BulkKwhAt3450;
+                    model.KwhAt37 = model.OrdinaryKwhAt37 + model.BulkKwhAt37;
+                    model.KwhAt2318 = model.OrdinaryKwhAt2318 + model.BulkKwhAt2318;
+                    model.KwhAt2706 = model.OrdinaryKwhAt2706 + model.BulkKwhAt2706;
+                    model.KwhOthers = model.OrdinaryKwhOthers + model.BulkKwhOthers;
                     model.ErrorMessage = string.Empty;
                     results.Add(model);
                 }
@@ -205,6 +275,35 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 logger.Error(ex, "Error in GetFixedSolarDataReport");
                 throw;
             }
+        }
+
+        /// <summary>
+        /// Journal lookup for one Report 244 cycle (Journals document SQL). Ordinary: this cycle's
+        /// calc_cycle and the same full-calendar-month post_date window as the other Ordinary
+        /// columns. Bulk: bill_cycle only (Bulk post_date is not populated). Net types follow the
+        /// existing Report 244 mapping.
+        /// </summary>
+        private JournalFilter BuildJournalFilter(PUCSLRequest request, int cycle)
+        {
+            string[] netTypes;
+            switch (request.SolarType)
+            {
+                case SolarNetType.NetPlus: netTypes = new[] { "3" }; break;
+                case SolarNetType.NetPlusPlus: netTypes = new[] { "4" }; break;
+                default: netTypes = new[] { "2", "5" }; break;
+            }
+            return new JournalFilter
+            {
+                Scheme = JournalScheme.Fixed,
+                ReportCategory = request.ReportCategory,
+                TypeCode = request.TypeCode,
+                Cycle = cycle,
+                OrdinaryNetTypes = netTypes,
+                OrdinaryExtraCondition =
+                    $" AND n.post_date >= DATETIME({_periodStart:yyyy-MM-dd} 00:00:00) YEAR TO SECOND" +
+                    $" AND n.post_date < DATETIME({_periodEndExclusive:yyyy-MM-dd} 00:00:00) YEAR TO SECOND",
+                BulkNetTypes = netTypes
+            };
         }
 
         // ================================================================
