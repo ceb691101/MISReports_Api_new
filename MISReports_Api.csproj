@@ -409,6 +409,7 @@
     <Compile Include="Controllers\Construction\ConstructionCompletedController.cs" />
     <Compile Include="Controllers\Construction\ConstructionCompletedLookUpController.cs" />
     <Compile Include="Controllers\Construction\ConstructionCompletedDetailController.cs" />
+    <Compile Include="Controllers\Construction\ConstructionCompletedPeriodicalController.cs" />
     <Compile Include="Controllers\DashboardController.cs" />
     <Compile Include="Controllers\CustomerDetailsController.cs" />
     <Compile Include="Controllers\DgmDashboard\DgmDashboardController.cs" />
@@ -653,6 +654,7 @@
     <Compile Include="DAL\Construction\ConstructionCompletedDAL.cs" />
     <Compile Include="DAL\Construction\ConstructionCompletedLookUpDAL.cs" />
     <Compile Include="DAL\Construction\ConstructionCompletedDetailDAL.cs" />
+    <Compile Include="DAL\Construction\ConstructionCompletedPeriodicalDAL.cs" />
     <Compile Include="DAL\Dashboard\BulkCustomersDao.cs" />
     <Compile Include="DAL\Dashboard\KioskCollectionDao.cs" />
     <Compile Include="DAL\Dashboard\OrdinaryCustomersDao.cs" />
@@ -852,6 +854,7 @@
     <Compile Include="Models\Construction\ConstructionAllModel.cs" />
     <Compile Include="Models\Construction\ConstructionCompletedModel.cs" />
     <Compile Include="Models\Construction\ConstructionCompletedDetailModel.cs" />
+    <Compile Include="Models\Construction\ConstructionCompletedPeriodicalModel.cs" />
     <Compile Include="Models\DgmDashboard\DgmPivTotalModel.cs" />
     <Compile Include="Models\DgmDashboard\DgmPivPeriodSummaryModel.cs" />
     <Compile Include="Models\DgmDashboard\DgmStockValueModel.cs" />
