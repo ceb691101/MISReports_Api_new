@@ -1,4 +1,4 @@
-namespace MISReports_Api.Models.JobProgress
+namespace MISReports_Api.Models.ConstructionNew
 {
     public class ProgressJobsFundWiseModel
     {

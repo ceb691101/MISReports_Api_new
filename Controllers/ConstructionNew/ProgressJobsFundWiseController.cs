@@ -1,4 +1,4 @@
-using MISReports_Api.DAL.JobProgress;
+using MISReports_Api.DAL.ConstructionNew;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -6,7 +6,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using System.Web.Http;
 
-namespace MISReports_Api.Controllers.JobProgress
+namespace MISReports_Api.Controllers.ConstructionNew
 {
     // Job Progress Reports \ Progress Jobs Fund Wise
     // GET api/progressjobsfundwise?costctr=600.42&fromNo=1&toNo=100
