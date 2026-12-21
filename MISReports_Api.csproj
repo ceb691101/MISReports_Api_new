@@ -452,6 +452,7 @@
     <Compile Include="Controllers\Inventory\QtyonHandAllRegionController.cs" />
     <Compile Include="Controllers\Inventory\QtyOnHandReorderController.cs" />
     <Compile Include="Controllers\ConstructionNew\ProgressJobsFundWiseController.cs" />
+    <Compile Include="Controllers\ConstructionNew\ProgressJobsContractorWiseController.cs" />
     <Compile Include="Controllers\ConstructionNew\JobsPendingHandoverController.cs" />
     <Compile Include="Controllers\JobDetails\JobDetailsReportController.cs" />
     <Compile Include="Controllers\JobCard\JobCardController.cs" />
@@ -726,6 +727,7 @@
     <Compile Include="DAL\Inventory\QtyonHandAllRegionRepository.cs" />
     <Compile Include="DAL\Inventory\QtyOnHandReorderDAL.cs" />
     <Compile Include="DAL\ConstructionNew\ProgressJobsFundWiseDAL.cs" />
+    <Compile Include="DAL\ConstructionNew\ProgressJobsContractorWiseDAL.cs" />
     <Compile Include="DAL\ConstructionNew\JobsPendingHandoverDAL.cs" />
     <Compile Include="DAL\JobDetails\JobDetailsReportDAL.cs" />
     <Compile Include="DAL\JobCard\JobCardMaterialsRepository.cs" />
@@ -1110,6 +1112,7 @@
     <Compile Include="Models\Inventory\MaterialCommittedStockModel.cs" />
     <Compile Include="Models\Inventory\QtyonHandAllRegionModel.cs" />
     <Compile Include="Models\ConstructionNew\ProgressJobsFundWiseModel.cs" />
+    <Compile Include="Models\ConstructionNew\ProgressJobsContractorWiseModel.cs" />
     <Compile Include="Models\ConstructionNew\JobsPendingHandoverModel.cs" />
     <Compile Include="Models\JobDetails\JobDetailsReportModel.cs" />
     <Compile Include="Models\JobCard\JobCardMaterialsModel.cs" />
