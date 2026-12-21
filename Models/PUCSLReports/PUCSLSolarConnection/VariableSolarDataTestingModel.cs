@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 
 namespace MISReports_Api.Models.PUCSLReports.PUCSLSolarConnection
 {
@@ -44,6 +45,14 @@ namespace MISReports_Api.Models.PUCSLReports.PUCSLSolarConnection
         public int NoOfCustomersAggregator { get; set; }
         public decimal KwhUnitsAggregator { get; set; }
         public decimal PaidAmountAggregator { get; set; }
+
+        // Report 244 journal totals (previous bill cycle), never netted. Report 257 leaves them
+        // null, so they are not part of its response.
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public decimal? CreditAmount { get; set; }
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public decimal? DebitAmount { get; set; }
+
         public decimal JournalAmount { get; set; }
         public decimal JournalUnits { get; set; }
         public int JournalEntriesWithoutRate { get; set; }

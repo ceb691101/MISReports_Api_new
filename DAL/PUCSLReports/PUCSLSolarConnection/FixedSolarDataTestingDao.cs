@@ -158,14 +158,16 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 var journalTotals = GetJournalTotals(request, bcInt);
                 foreach (var tc in categories)
                 {
-                    journalTotals.TryGetValue(tc.TariffCat, out var journals);
+                    if (!journalTotals.TryGetValue(tc.TariffCat, out var journals)) journals = new JournalTotals();
                     var model = new FixedSolarDataTestingModel
                     {
                         NetType = SolarNetTypeHelper.ToDisplayName(request.SolarType),
                         Category = tc.TariffCatDisplay,
                         Year = rowYear,
                         Month = rowMonth,
-                        JournalAmount = journals.Amount,
+                        CreditAmount = journals.Credit,
+                        DebitAmount = journals.Debit,
+                        JournalAmount = journals.Credit,
                         JournalUnits = journals.Units,
                         JournalEntriesWithoutRate = journals.EntriesWithoutRate
                     };
@@ -260,7 +262,9 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                         Category = SolarJournalTotalsTestingDao.UnclassifiedTariff,
                         Year = rowYear,
                         Month = rowMonth,
-                        JournalAmount = unclassified.Amount,
+                        CreditAmount = unclassified.Credit,
+                        DebitAmount = unclassified.Debit,
+                        JournalAmount = unclassified.Credit,
                         JournalUnits = unclassified.Units,
                         JournalEntriesWithoutRate = unclassified.EntriesWithoutRate
                     });
@@ -277,13 +281,13 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
         }
 
         /// <summary>
-        /// Report 244 journals (Journal Amount, Journal Units, Entries Without Rate) use only the
+        /// Report 244 journals (Credit Amount and Debit Amount, kept separate) use only the
         /// previous bill cycle (C-1); the selected cycle C is not included. Solar connection data
         /// (customers, kWh, paid amount) stays on the selected cycle C only.
         /// Example: selected 456 -> solar data 456, journals 455.
         /// </summary>
-        private Dictionary<string, (decimal Amount, decimal Units, int EntriesWithoutRate)> GetJournalTotals(PUCSLRequest request, int selectedCycle)
-            => SolarJournalTotalsTestingDao.GetByTariffCategory(BuildJournalFilter(request, selectedCycle - 1));
+        private Dictionary<string, JournalTotals> GetJournalTotals(PUCSLRequest request, int selectedCycle)
+            => SolarJournalTotalsTestingDao.GetCreditDebitByTariffCategory(BuildJournalFilter(request, selectedCycle - 1));
 
         /// <summary>
         /// Journal lookup for one cycle (Report 244 passes C-1; Journals document SQL). Ordinary: this cycle's

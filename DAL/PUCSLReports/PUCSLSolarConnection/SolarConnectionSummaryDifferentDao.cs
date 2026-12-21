@@ -17,7 +17,9 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
     /// PUCSL Fixed / Variable "Entire CEB" ordinary queries, with:
     ///   n.calc_cycle = selected cycle
     ///   n.bill_cycle = selected cycle + 1
-    ///   n.post_date  = 1st to 10th (whole day) of the month of the next bill cycle
+    ///   no post_date condition on the customer / kWh / paid amount queries
+    ///   Region: netmtcons n, areas a with a.area_code = n.area_code AND a.region = ?
+    ///   Entire CEB: netmtcons n only (no areas join, no location condition)
     ///
     /// Solar Type -> net_type (same as the original PUCSL report, RepIdNo 58):
     ///   Net Accounting -> '2','5'   (combined into one row per tariff category)
@@ -341,7 +343,8 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
 
             /// <summary>
             /// Common RepIdNo 257 conditions, added in SQL order with matching parameters:
-            /// net_type, calc_cycle, bill_cycle and the post_date window.
+            /// net_type, calc_cycle (selected cycle) and bill_cycle (selected cycle + 1).
+            /// No post_date condition.
             /// </summary>
             protected string CommonConditions(ReportPeriod period, List<SolarTypeGroup> groups)
             {
@@ -351,13 +354,11 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 Parameters.Add(period.BillCycle.ToString(CultureInfo.InvariantCulture));
 
                 return $"n.net_type IN ({string.Join(",", netTypes.Select(_ => "?"))}) " +
-                       "AND n.calc_cycle = ? AND n.bill_cycle = ? " +
-                       $"AND n.post_date >= DATETIME({period.PostDateFrom:yyyy-MM-dd} 00:00:00) YEAR TO SECOND " +
-                       $"AND n.post_date < DATETIME({period.PostDateToExclusive:yyyy-MM-dd} 00:00:00) YEAR TO SECOND";
+                       "AND n.calc_cycle = ? AND n.bill_cycle = ?";
             }
 
-            /// <summary>Province / Division filters from the original queries.</summary>
-            protected string LocationCondition(PUCSLRequest request, bool joinAreasForEntireCeb)
+            /// <summary>Province / Division filters. Entire CEB has no location condition.</summary>
+            protected string LocationCondition(PUCSLRequest request)
             {
                 switch (request.ReportCategory)
                 {
@@ -368,12 +369,13 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                         Parameters.Add(request.TypeCode);
                         return " AND a.area_code = n.area_code AND a.region = ?";
                     default:
-                        return joinAreasForEntireCeb ? " AND a.area_code = n.area_code" : "";
+                        return "";
                 }
             }
 
-            protected static string FromClause(PUCSLRequest request, bool joinAreasForEntireCeb)
-                => request.ReportCategory == PUCSLReportCategory.EntireCEB && !joinAreasForEntireCeb
+            /// <summary>Entire CEB reads netmtcons only; Province / Region join areas.</summary>
+            protected static string FromClause(PUCSLRequest request)
+                => request.ReportCategory == PUCSLReportCategory.EntireCEB
                     ? "FROM netmtcons n"
                     : "FROM netmtcons n, areas a";
         }
@@ -384,13 +386,12 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
             public FixedQuery(PUCSLRequest request, ReportPeriod period, List<SolarTypeGroup> groups,
                 string selectColumns, string rateCondition, bool groupByRate = false)
             {
-                // Original Fixed Entire CEB queries do not join areas.
                 string where = CommonConditions(period, groups) +
                                " AND (n.schm NOT IN ('3') OR n.schm IS NULL)" +
                                (rateCondition == null ? "" : " AND " + rateCondition) +
-                               LocationCondition(request, joinAreasForEntireCeb: false);
+                               LocationCondition(request);
                 Sql = $"SELECT n.tariff_code, n.net_type, {selectColumns} " +
-                      $"{FromClause(request, joinAreasForEntireCeb: false)} WHERE {where} " +
+                      $"{FromClause(request)} WHERE {where} " +
                       "GROUP BY n.tariff_code, n.net_type" + (groupByRate ? ", n.rate" : "");
             }
         }
@@ -400,12 +401,11 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
         {
             public VariableQuery(PUCSLRequest request, ReportPeriod period, List<SolarTypeGroup> groups, CapacityRange range)
             {
-                // Original Variable Entire CEB query joins areas (a.area_code = n.area_code).
                 string where = range.Condition + " AND " + CommonConditions(period, groups) +
                                " AND n.schm = '3'" +
-                               LocationCondition(request, joinAreasForEntireCeb: true);
+                               LocationCondition(request);
                 Sql = "SELECT n.tariff_code, n.net_type, COUNT(*), COALESCE(SUM(n.unitsale),0), COALESCE(SUM(n.kwh_sales),0) " +
-                      $"{FromClause(request, joinAreasForEntireCeb: true)} WHERE {where} " +
+                      $"{FromClause(request)} WHERE {where} " +
                       "GROUP BY n.tariff_code, n.net_type";
             }
         }
