@@ -225,8 +225,8 @@ namespace MISReports_Api.Models
     public class CancelPivRequest
     {
         public string AsdNo { get; set; }
-        /// <summary>PIV_DETAIL.REFERENCE_NO of the PIV(s) to cancel.</summary>
-        public string ReferenceNo { get; set; }
+        /// <summary>PIV_DETAIL.PIV_NO of the PIV to cancel.</summary>
+        public string PivNo { get; set; }
         /// <summary>EPF number of the logged-in user (stored in ASD_FIX.PFNO).</summary>
         public string EpfNo { get; set; }
     }
@@ -235,9 +235,8 @@ namespace MISReports_Api.Models
     {
         public int AsdFixId { get; set; }
         public int AsdNo { get; set; }
-        /// <summary>PIV numbers that were changed.</summary>
-        public string PivNos { get; set; }
-        public string ReferenceNo { get; set; }
+        /// <summary>PIV_DETAIL.PIV_NO that was cancelled.</summary>
+        public string PivNo { get; set; }
         public int RowsUpdated { get; set; }
         public string PfNo { get; set; }
         public string UserId { get; set; }
