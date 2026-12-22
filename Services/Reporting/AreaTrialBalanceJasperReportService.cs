@@ -188,7 +188,7 @@ namespace MISReports_Api.Services.Reporting
                         $"The generated file is not a valid PDF.\nSTDOUT:\n{stdout}\nSTDERR:\n{stderr}");
                 }
 
-                return reportBytes;
+                return isCsv ? ReportExportTimestamp.AddToCsv(reportBytes) : ReportExportTimestamp.AddToPdf(reportBytes);
             }
             finally
             {

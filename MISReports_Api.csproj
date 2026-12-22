@@ -210,6 +210,7 @@
       <HintPath>packages\Swashbuckle.Core.5.6.0\lib\net40\Swashbuckle.Core.dll</HintPath>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="netstandard" />
     <Reference Include="System.Buffers, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\System.Buffers.4.6.1\lib\net462\System.Buffers.dll</HintPath>
     </Reference>
@@ -456,6 +457,11 @@
     <Compile Include="Controllers\ConstructionNew\ProgressJobsWithESController.cs" />
     <Compile Include="Controllers\ConstructionNew\SummaryInProgressFundWiseController.cs" />
     <Compile Include="Controllers\ConstructionNew\JobsPendingHandoverController.cs" />
+    <Compile Include="Controllers\ConstructionNew\JobProgressWithinPeriodController.cs" />
+    <Compile Include="Controllers\ConstructionNew\InProgressJobsEsController.cs" />
+    <Compile Include="Controllers\ConstructionNew\InProgressJobsDetailController.cs" />
+    <Compile Include="Controllers\ConstructionNew\REJobDetailsController.cs" />
+    <Compile Include="Controllers\ConstructionNew\ProgressJobsAllController.cs" />
     <Compile Include="Controllers\JobDetails\JobDetailsReportController.cs" />
     <Compile Include="Controllers\JobCard\JobCardController.cs" />
     <Compile Include="Controllers\JobCard\JobCardMaterialsController.cs" />
@@ -733,6 +739,11 @@
     <Compile Include="DAL\ConstructionNew\ProgressJobsWithESDAL.cs" />
     <Compile Include="DAL\ConstructionNew\SummaryInProgressFundWiseDAL.cs" />
     <Compile Include="DAL\ConstructionNew\JobsPendingHandoverDAL.cs" />
+    <Compile Include="DAL\ConstructionNew\JobProgressWithinPeriodDAL.cs" />
+    <Compile Include="DAL\ConstructionNew\InProgressJobsEsDAL.cs" />
+    <Compile Include="DAL\ConstructionNew\InProgressJobsDetailDAL.cs" />
+    <Compile Include="DAL\ConstructionNew\REJobDetailsDAL.cs" />
+    <Compile Include="DAL\ConstructionNew\ProgressJobsAllDAL.cs" />
     <Compile Include="DAL\JobDetails\JobDetailsReportDAL.cs" />
     <Compile Include="DAL\JobCard\JobCardMaterialsRepository.cs" />
     <Compile Include="DAL\JobSearch\JobSearchMainTableRepository.cs" />
@@ -948,6 +959,7 @@
     <Compile Include="DAL\PIV\ConsolidatedOutputVATRepository.cs" />
     <Compile Include="DAL\PhysicalVerification\PHVValidationWarehousewiseRepository.cs" />
     <Compile Include="Services\Reporting\AreaTrialBalanceJasperReportService.cs" />
+    <Compile Include="Services\Reporting\ReportExportTimestamp.cs" />
     <Compile Include="Services\Reporting\PHVObsoleteIdleJasperReportService.cs" />
     <Compile Include="DAL\PIV\CostCenterwisePivdetailsRepository.cs" />
     <Compile Include="DAL\PIV\OtherCCtoProvinceRepository.cs" />
@@ -1120,6 +1132,11 @@
     <Compile Include="Models\ConstructionNew\ProgressJobsWithESModel.cs" />
     <Compile Include="Models\ConstructionNew\SummaryInProgressFundWiseModel.cs" />
     <Compile Include="Models\ConstructionNew\JobsPendingHandoverModel.cs" />
+    <Compile Include="Models\ConstructionNew\JobProgressWithinPeriodModel.cs" />
+    <Compile Include="Models\ConstructionNew\InProgressJobsEsModel.cs" />
+    <Compile Include="Models\ConstructionNew\InProgressJobsDetailModel.cs" />
+    <Compile Include="Models\ConstructionNew\REJobDetailsModel.cs" />
+    <Compile Include="Models\ConstructionNew\ProgressJobsAllModel.cs" />
     <Compile Include="Models\JobDetails\JobDetailsReportModel.cs" />
     <Compile Include="Models\JobCard\JobCardMaterialsModel.cs" />
     <Compile Include="Models\JobCard\JobCardModel.cs" />
