@@ -410,6 +410,7 @@
     <Compile Include="Controllers\Construction\ConstructionCompletedController.cs" />
     <Compile Include="Controllers\Construction\ConstructionCompletedLookUpController.cs" />
     <Compile Include="Controllers\Construction\ConstructionCompletedDetailController.cs" />
+    <Compile Include="Controllers\Construction\ConstructionCompletedPeriodicalController.cs" />
     <Compile Include="Controllers\DashboardController.cs" />
     <Compile Include="Controllers\CustomerDetailsController.cs" />
     <Compile Include="Controllers\DgmDashboard\DgmDashboardController.cs" />
@@ -452,6 +453,9 @@
     <Compile Include="Controllers\Inventory\QtyonHandAllRegionController.cs" />
     <Compile Include="Controllers\Inventory\QtyOnHandReorderController.cs" />
     <Compile Include="Controllers\ConstructionNew\ProgressJobsFundWiseController.cs" />
+    <Compile Include="Controllers\ConstructionNew\ProgressJobsContractorWiseController.cs" />
+    <Compile Include="Controllers\ConstructionNew\ProgressJobsWithESController.cs" />
+    <Compile Include="Controllers\ConstructionNew\SummaryInProgressFundWiseController.cs" />
     <Compile Include="Controllers\ConstructionNew\JobsPendingHandoverController.cs" />
     <Compile Include="Controllers\ConstructionNew\JobProgressWithinPeriodController.cs" />
     <Compile Include="Controllers\ConstructionNew\InProgressJobsEsController.cs" />
@@ -659,6 +663,7 @@
     <Compile Include="DAL\Construction\ConstructionCompletedDAL.cs" />
     <Compile Include="DAL\Construction\ConstructionCompletedLookUpDAL.cs" />
     <Compile Include="DAL\Construction\ConstructionCompletedDetailDAL.cs" />
+    <Compile Include="DAL\Construction\ConstructionCompletedPeriodicalDAL.cs" />
     <Compile Include="DAL\Dashboard\BulkCustomersDao.cs" />
     <Compile Include="DAL\Dashboard\KioskCollectionDao.cs" />
     <Compile Include="DAL\Dashboard\OrdinaryCustomersDao.cs" />
@@ -730,6 +735,9 @@
     <Compile Include="DAL\Inventory\QtyonHandAllRegionRepository.cs" />
     <Compile Include="DAL\Inventory\QtyOnHandReorderDAL.cs" />
     <Compile Include="DAL\ConstructionNew\ProgressJobsFundWiseDAL.cs" />
+    <Compile Include="DAL\ConstructionNew\ProgressJobsContractorWiseDAL.cs" />
+    <Compile Include="DAL\ConstructionNew\ProgressJobsWithESDAL.cs" />
+    <Compile Include="DAL\ConstructionNew\SummaryInProgressFundWiseDAL.cs" />
     <Compile Include="DAL\ConstructionNew\JobsPendingHandoverDAL.cs" />
     <Compile Include="DAL\ConstructionNew\JobProgressWithinPeriodDAL.cs" />
     <Compile Include="DAL\ConstructionNew\InProgressJobsEsDAL.cs" />
@@ -863,6 +871,7 @@
     <Compile Include="Models\Construction\ConstructionAllModel.cs" />
     <Compile Include="Models\Construction\ConstructionCompletedModel.cs" />
     <Compile Include="Models\Construction\ConstructionCompletedDetailModel.cs" />
+    <Compile Include="Models\Construction\ConstructionCompletedPeriodicalModel.cs" />
     <Compile Include="Models\DgmDashboard\DgmPivTotalModel.cs" />
     <Compile Include="Models\DgmDashboard\DgmPivPeriodSummaryModel.cs" />
     <Compile Include="Models\DgmDashboard\DgmStockValueModel.cs" />
@@ -1119,6 +1128,9 @@
     <Compile Include="Models\Inventory\MaterialCommittedStockModel.cs" />
     <Compile Include="Models\Inventory\QtyonHandAllRegionModel.cs" />
     <Compile Include="Models\ConstructionNew\ProgressJobsFundWiseModel.cs" />
+    <Compile Include="Models\ConstructionNew\ProgressJobsContractorWiseModel.cs" />
+    <Compile Include="Models\ConstructionNew\ProgressJobsWithESModel.cs" />
+    <Compile Include="Models\ConstructionNew\SummaryInProgressFundWiseModel.cs" />
     <Compile Include="Models\ConstructionNew\JobsPendingHandoverModel.cs" />
     <Compile Include="Models\ConstructionNew\JobProgressWithinPeriodModel.cs" />
     <Compile Include="Models\ConstructionNew\InProgressJobsEsModel.cs" />

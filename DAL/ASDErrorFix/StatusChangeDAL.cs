@@ -444,37 +444,30 @@ UPDATE piv_payment SET cheque_no = :correct_cheque_no
         }
 
         /// <summary>
-        /// ASD Error Fix SMC, Cancel PIV: set PIV_DETAIL.STATUS to 'D' for the zero-amount PIVs
-        /// in status 'P' with this reference number. The previous status is always 'P'.
+        /// ASD Error Fix SMC, Cancel PIV: set PIV_DETAIL.STATUS to 'D' for the PIV
+        /// with this PIV number when it is in status 'P' with an amount of 0. The previous
+        /// status is always 'P'.
         /// </summary>
-        public CancelPivResult CancelPiv(int asdNo, string referenceNo, string pfNo)
+        public CancelPivResult CancelPiv(int asdNo, string pivNo, string pfNo)
         {
-            const string where = @"
- WHERE reference_no = :ref_no
+            const string updateSql = @"UPDATE piv_detail SET status = 'D'
+ WHERE piv_no = :piv_no
    AND status = 'P'
    AND piv_amount = 0";
-            const string selectSql = "SELECT piv_no FROM piv_detail" + where + " FOR UPDATE";
-            const string updateSql = "UPDATE piv_detail SET status = 'D'" + where;
 
-            string pivNos = NoRecord;
             AsdFixAudit audit = RunWithAudit(asdNo, pfNo,
-                () => $"PIV_DETAIL ref {referenceNo} amount 0: status P -> D; piv {pivNos}",
-                $"No PIV with reference no. {referenceNo}, status P and amount 0 was found. Nothing was changed.",
-                (conn, tx) =>
-                {
-                    pivNos = ReadPrevious(conn, tx, selectSql, P("ref_no", OracleDbType.Char, referenceNo))[0];
-                    return Execute(conn, tx, updateSql, P("ref_no", OracleDbType.Char, referenceNo));
-                });
+                () => $"PIV_DETAIL piv {pivNo} amount 0: status P -> D",
+                $"No PIV with PIV no. {pivNo}, status P and amount 0 was found. Nothing was changed.",
+                (conn, tx) => Execute(conn, tx, updateSql, P("piv_no", OracleDbType.Char, pivNo)));
 
-            logger.Info("ASD SMC cancel PIV: asdNo={asdNo}, refNo={refNo}, pivNos={pivNos}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
-                asdNo, referenceNo, pivNos, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
+            logger.Info("ASD SMC cancel PIV: asdNo={asdNo}, pivNo={pivNo}, rows={rows}, pfNo={pfNo}, role={role}, asdFixId={id}",
+                asdNo, pivNo, audit.RowsUpdated, pfNo, audit.UserId, audit.AsdFixId);
 
             return new CancelPivResult
             {
                 AsdFixId = audit.AsdFixId,
                 AsdNo = asdNo,
-                ReferenceNo = referenceNo,
-                PivNos = pivNos,
+                PivNo = pivNo,
                 RowsUpdated = audit.RowsUpdated,
                 PfNo = pfNo,
                 UserId = audit.UserId,
