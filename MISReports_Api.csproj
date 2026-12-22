@@ -455,6 +455,8 @@
     <Compile Include="Controllers\ConstructionNew\JobProgressWithinPeriodController.cs" />
     <Compile Include="Controllers\ConstructionNew\InProgressJobsEsController.cs" />
     <Compile Include="Controllers\ConstructionNew\InProgressJobsDetailController.cs" />
+    <Compile Include="Controllers\ConstructionNew\REJobDetailsController.cs" />
+    <Compile Include="Controllers\ConstructionNew\ProgressJobsAllController.cs" />
     <Compile Include="Controllers\JobDetails\JobDetailsReportController.cs" />
     <Compile Include="Controllers\JobCard\JobCardController.cs" />
     <Compile Include="Controllers\JobCard\JobCardMaterialsController.cs" />
@@ -731,6 +733,8 @@
     <Compile Include="DAL\ConstructionNew\JobProgressWithinPeriodDAL.cs" />
     <Compile Include="DAL\ConstructionNew\InProgressJobsEsDAL.cs" />
     <Compile Include="DAL\ConstructionNew\InProgressJobsDetailDAL.cs" />
+    <Compile Include="DAL\ConstructionNew\REJobDetailsDAL.cs" />
+    <Compile Include="DAL\ConstructionNew\ProgressJobsAllDAL.cs" />
     <Compile Include="DAL\JobDetails\JobDetailsReportDAL.cs" />
     <Compile Include="DAL\JobCard\JobCardMaterialsRepository.cs" />
     <Compile Include="DAL\JobSearch\JobSearchMainTableRepository.cs" />
@@ -1117,6 +1121,8 @@
     <Compile Include="Models\ConstructionNew\JobProgressWithinPeriodModel.cs" />
     <Compile Include="Models\ConstructionNew\InProgressJobsEsModel.cs" />
     <Compile Include="Models\ConstructionNew\InProgressJobsDetailModel.cs" />
+    <Compile Include="Models\ConstructionNew\REJobDetailsModel.cs" />
+    <Compile Include="Models\ConstructionNew\ProgressJobsAllModel.cs" />
     <Compile Include="Models\JobDetails\JobDetailsReportModel.cs" />
     <Compile Include="Models\JobCard\JobCardMaterialsModel.cs" />
     <Compile Include="Models\JobCard\JobCardModel.cs" />
