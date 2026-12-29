@@ -1142,8 +1142,11 @@
     <Compile Include="DAL\LedgerCard\CurrentAccountReconciliationExternalRepository.cs" />
     <Compile Include="Controllers\LedgerCard\CurrentAccountReconciliationExternalController.cs" />
     <Compile Include="Models\LedgerCard\CurrAcctReconIntModel.cs" />
+    <Compile Include="Models\LedgerCard\DivisionInterDeptLedgerCodeModel.cs" />
     <Compile Include="DAL\LedgerCard\CurrAcctReconIntRepository.cs" />
+    <Compile Include="DAL\LedgerCard\DivisionInterDeptLedgerCodeDAL.cs" />
     <Compile Include="Controllers\LedgerCard\CurrAcctReconIntController.cs" />
+    <Compile Include="Controllers\LedgerCard\DivisionInterDeptLedgerCodeController.cs" />
     <Compile Include="Models\LedgerCard\CurrAcctReconExtPeriodModel.cs" />
     <Compile Include="DAL\LedgerCard\CurrAcctReconExtPeriodRepository.cs" />
     <Compile Include="Controllers\LedgerCard\CurrAcctReconExtPeriodController.cs" />
