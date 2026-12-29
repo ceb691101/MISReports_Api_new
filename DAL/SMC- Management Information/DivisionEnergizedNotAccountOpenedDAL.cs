@@ -81,7 +81,7 @@ SELECT DISTINCT
        c.projectno,
        a.is_loan_app,
        d.meter_no_1,
-       (SELECT MAX(comp_nm) FROM glcompm WHERE comp_id = :compid) AS comp_name,
+       (SELECT MAX(comp_nm) FROM glcompm WHERE TRIM(comp_id) = :compid) AS comp_name,
        d.connected_date,
        (SELECT MAX(exported_date) FROM spexpjob
          WHERE account_no IS NULL AND project_no = d.project_no) AS sent_for_billing
@@ -98,7 +98,7 @@ WHERE  (d.project_no NOT IN (SELECT project_no FROM spexpjob)
   AND  d.connected_date <  :todateexcl
   AND  d.dept_id IN (SELECT dept_id FROM gldeptm
                       WHERE comp_id IN (SELECT comp_id FROM glcompm
-                                         WHERE comp_id = :compid OR parent_id = :compid OR grp_comp = :compid))
+                                         WHERE TRIM(comp_id) = :compid OR TRIM(parent_id) = :compid OR TRIM(grp_comp) = :compid))
 ORDER BY 2, 3, 5";
 
             var result = new List<DivisionEnergizedNotAccountOpenedModel>();

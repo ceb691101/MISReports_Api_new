@@ -59,7 +59,7 @@ SELECT a.dept_id,
            AND a.dept_id = t2.dept_id) AS prj_ass_dt,
        (SELECT MAX(connected_date) FROM spodrcrd
          WHERE TRIM(project_no) = TRIM(e.projectno)) AS engized_date,
-       (SELECT MAX(comp_nm) FROM glcompm WHERE comp_id = :compid) AS comp_name
+       (SELECT MAX(comp_nm) FROM glcompm WHERE TRIM(comp_id) = :compid) AS comp_name
 FROM   applications a, applicant ap, piv_detail c, spestedy es, approval c1,
        (application_reference e
           LEFT OUTER JOIN spestcnd l ON TRIM(e.projectno) = TRIM(l.project_no))
@@ -75,7 +75,7 @@ WHERE  TRIM(a.application_no) = TRIM(c.reference_no)
   AND  c.status IN ('C', 'P')
   AND  a.dept_id IN (SELECT dept_id FROM gldeptm
                       WHERE comp_id IN (SELECT comp_id FROM glcompm
-                                         WHERE comp_id = :compid OR parent_id = :compid))
+                                         WHERE TRIM(comp_id) = :compid OR TRIM(parent_id) = :compid))
   AND  a.application_no LIKE '%ENC%'
   AND  c1.reference_no = a.application_no
   AND  c1.to_status = 30
