@@ -596,6 +596,9 @@
     <Compile Include="Controllers\WorkInProgController\WorkInProgressCompletedCostCenterwiseController.cs" />
     <Compile Include="Controllers\WorkInProgController\WorkInProgressMonthlyAreaController.cs" />
     <Compile Include="Controllers\WorkInProgController\WorkInProgressMonthlyDetailController.cs" />
+    <Compile Include="Controllers\WorkInProgController\WipBothCloseOngoingController.cs" />
+    <Compile Include="Controllers\WorkInProgController\SoftCloseProvinceController.cs" />
+    <Compile Include="Controllers\WorkInProgController\SoftCloseJobsProvinceWiseController.cs" />
     <Compile Include="Controllers\WorkInProgController\WorkInProgressMaintenanceController.cs" />
     <Compile Include="DAL\Admin\ReportCategory\ReportCategoryRepository.cs" />
     <Compile Include="DAL\Admin\Report_Entry\ReportEntryRepository.cs" />
@@ -1068,6 +1071,9 @@
     <Compile Include="DAL\WorkInProgRepo\WorkInProgressCompletedCostCenterwiseRepository.cs" />
     <Compile Include="DAL\WorkInProgRepo\WorkInProgressMonthlyAreaDAL.cs" />
     <Compile Include="DAL\WorkInProgRepo\WorkInProgressMonthlyDetailRepository.cs" />
+    <Compile Include="DAL\WorkInProgRepo\WipBothCloseOngoingDAL.cs" />
+    <Compile Include="DAL\WorkInProgRepo\SoftCloseProvinceDAL.cs" />
+    <Compile Include="DAL\WorkInProgRepo\SoftCloseJobsProvinceWiseDAL.cs" />
     <Compile Include="DAL\WorkInProgRepo\WorkInProgressMaintenanceRepository.cs" />
     <Compile Include="DBAccess\DBConnection.cs" />
     <Compile Include="Global.asax.cs">
@@ -1154,8 +1160,11 @@
     <Compile Include="DAL\LedgerCard\CurrentAccountReconciliationExternalRepository.cs" />
     <Compile Include="Controllers\LedgerCard\CurrentAccountReconciliationExternalController.cs" />
     <Compile Include="Models\LedgerCard\CurrAcctReconIntModel.cs" />
+    <Compile Include="Models\LedgerCard\DivisionInterDeptLedgerCodeModel.cs" />
     <Compile Include="DAL\LedgerCard\CurrAcctReconIntRepository.cs" />
+    <Compile Include="DAL\LedgerCard\DivisionInterDeptLedgerCodeDAL.cs" />
     <Compile Include="Controllers\LedgerCard\CurrAcctReconIntController.cs" />
+    <Compile Include="Controllers\LedgerCard\DivisionInterDeptLedgerCodeController.cs" />
     <Compile Include="Models\LedgerCard\CurrAcctReconExtPeriodModel.cs" />
     <Compile Include="DAL\LedgerCard\CurrAcctReconExtPeriodRepository.cs" />
     <Compile Include="Controllers\LedgerCard\CurrAcctReconExtPeriodController.cs" />
@@ -1265,6 +1274,9 @@
     <Compile Include="Models\WorkInProgress\WorkInProgressCompletedCostCenterwisemodel.cs" />
     <Compile Include="Models\WorkInProgress\WorkInProgressMonthlyAreaModel.cs" />
     <Compile Include="Models\WorkInProgress\WorkInProgressMonthlyDetailModel.cs" />
+    <Compile Include="Models\WorkInProgress\WipBothCloseOngoingModel.cs" />
+    <Compile Include="Models\WorkInProgress\SoftCloseProvinceModel.cs" />
+    <Compile Include="Models\WorkInProgress\SoftCloseJobsProvinceWiseModel.cs" />
     <Compile Include="Models\WorkInProgress\WorkInProgressMaintenanceModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\Admin\Report_Parameters\IReportParameterService.cs" />
