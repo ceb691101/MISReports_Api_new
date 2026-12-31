@@ -366,6 +366,7 @@
     <Compile Include="Controllers\Cash Book\CashBookReportController.cs" />
     <Compile Include="Controllers\Cash Book\CashSheetController.cs" />
     <Compile Include="Controllers\Cash Book\CostCenterBankSlipController.cs" />
+    <Compile Include="Controllers\Cash Book\UpcomingPaymentsController.cs" />
     <Compile Include="Controllers\Cash Book\CashSheetDateRangePayeeController.cs" />
     <Compile Include="Controllers\Cash Book\ChequeCancellationDivisionController.cs" />
     <Compile Include="Controllers\Cash Book\ChequeDetailsInquiryController.cs" />
@@ -643,6 +644,7 @@
     <Compile Include="DAL\Cash Book\CashBookReportRepository.cs" />
     <Compile Include="DAL\Cash Book\CashSheetDAL.cs" />
     <Compile Include="DAL\Cash Book\CostCenterBankSlipDAL.cs" />
+    <Compile Include="DAL\Cash Book\UpcomingPaymentsDAL.cs" />
     <Compile Include="DAL\Cash Book\CashSheetDateRangePayeeDAL.cs" />
     <Compile Include="DAL\Cash Book\ChequeDetailsExpDAL.cs" />
     <Compile Include="DAL\Cash Book\ChequeDetailsExpRegionDAL.cs" />
@@ -844,6 +846,7 @@
     <Compile Include="Models\Collection\SalesAndCollectionModel .cs" />
     <Compile Include="Models\Cash Book\CashSheetModel.cs" />
     <Compile Include="Models\Cash Book\CostCenterBankSlipModel.cs" />
+    <Compile Include="Models\Cash Book\UpcomingPaymentsModel.cs" />
     <Compile Include="Models\Collection\SuspensePaymentDetailsModel.cs" />
     <Compile Include="Models\Commercial\CommercialEstimateDetailsModel.cs" />
     <Compile Include="Models\Common\BranchPendingDocInquiryModel.cs" />
