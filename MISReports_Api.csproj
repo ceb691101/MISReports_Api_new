@@ -405,12 +405,12 @@
     <Compile Include="Controllers\Common\ProvinceMaterialReqSummaryController.cs" />
     <Compile Include="Controllers\Common\TenderDocInquiryController.cs" />
     <Compile Include="Controllers\Common\TransactionsPerCostCenterController.cs" />
+    <Compile Include="Controllers\Common\SystemAdminInquiryController.cs" />
     <Compile Include="Controllers\Construction\BulkConnectionDetailsController.cs" />
     <Compile Include="Controllers\Construction\ConstructionAllController.cs" />
     <Compile Include="Controllers\Construction\ConstructionCompletedController.cs" />
     <Compile Include="Controllers\Construction\ConstructionCompletedLookUpController.cs" />
     <Compile Include="Controllers\Construction\ConstructionCompletedDetailController.cs" />
-    <Compile Include="Controllers\Construction\ConstructionCompletedPeriodicalController.cs" />
     <Compile Include="Controllers\DashboardController.cs" />
     <Compile Include="Controllers\CustomerDetailsController.cs" />
     <Compile Include="Controllers\DgmDashboard\DgmDashboardController.cs" />
@@ -439,6 +439,7 @@
     <Compile Include="Controllers\Inventory\CcgrnnotgenController.cs" />
     <Compile Include="Controllers\Inventory\MaterialFlowProvincialStoreController.cs" />
     <Compile Include="Controllers\Inventory\CcwiseissueController.cs" />
+    <Compile Include="Controllers\Inventory\CCIssueController.cs" />
     <Compile Include="Controllers\Inventory\GrnRaisedForPurchasingController.cs" />
     <Compile Include="Controllers\Inventory\InventoryOnHandController.cs" />
     <Compile Include="Controllers\Inventory\IssueReceiptWPController.cs" />
@@ -496,6 +497,7 @@
     <Compile Include="Controllers\SMC- Management Information\SMCEstimateJobStatusController.cs" />
     <Compile Include="Controllers\SMC- Management Information\SMCJobProgressController.cs" />
     <Compile Include="Controllers\SMC- Management Information\ProvinceWisePendingEstimationController.cs" />
+    <Compile Include="Controllers\SMC- Management Information\DivisionWisePendingEstimationController.cs" />
     <Compile Include="Controllers\SMC- Management Information\RegionConnectionSummaryController.cs" />
     <Compile Include="Controllers\SMC- Management Information\SMCLineDetailsByProvinceController.cs" />
     <Compile Include="Controllers\Commercial\SPSStatusReportController.cs" />
@@ -637,6 +639,7 @@
     <Compile Include="DAL\Common\ProvinceMaterialReqSummaryDAL.cs" />
     <Compile Include="DAL\Common\TenderDocInquiryDAL.cs" />
     <Compile Include="DAL\Common\TransactionsPerCostCenterDAL.cs" />
+    <Compile Include="DAL\Common\SystemAdminInquiryDAL.cs" />
     <Compile Include="DAL\Construction\BulkConnectionDetailsDAL.cs" />
     <Compile Include="DAL\Cash Book\AreaWiseCashBookInquiryDAL.cs" />
     <Compile Include="DAL\Cash Book\CashBookReportRepository.cs" />
@@ -663,7 +666,6 @@
     <Compile Include="DAL\Construction\ConstructionCompletedDAL.cs" />
     <Compile Include="DAL\Construction\ConstructionCompletedLookUpDAL.cs" />
     <Compile Include="DAL\Construction\ConstructionCompletedDetailDAL.cs" />
-    <Compile Include="DAL\Construction\ConstructionCompletedPeriodicalDAL.cs" />
     <Compile Include="DAL\Dashboard\BulkCustomersDao.cs" />
     <Compile Include="DAL\Dashboard\KioskCollectionDao.cs" />
     <Compile Include="DAL\Dashboard\OrdinaryCustomersDao.cs" />
@@ -721,6 +723,7 @@
     <Compile Include="DAL\Inventory\Ccgrnnotgendal.cs" />
     <Compile Include="DAL\Inventory\MaterialFlowProvincialStoreDAL.cs" />
     <Compile Include="DAL\Inventory\Ccwiseissuedal.cs" />
+    <Compile Include="DAL\Inventory\CCIssueDAL.cs" />
     <Compile Include="DAL\Inventory\GrnRaisedForPurchasingDAL.cs" />
     <Compile Include="DAL\Inventory\InventoryOnHandRepository.cs" />
     <Compile Include="DAL\Inventory\IssueReceiptWPDAL.cs" />
@@ -789,6 +792,7 @@
     <Compile Include="DAL\SMC- Management Information\SMCEstimateJobStatusDAL.cs" />
     <Compile Include="DAL\SMC- Management Information\SMCJobProgressDAL.cs" />
     <Compile Include="DAL\SMC- Management Information\ProvinceWisePendingEstimationDAL.cs" />
+    <Compile Include="DAL\SMC- Management Information\DivisionWisePendingEstimationDAL.cs" />
     <Compile Include="DAL\SMC- Management Information\RegionConnectionSummaryDAL.cs" />
     <Compile Include="DAL\General\MeterReadingCompletionStatusDao.cs" />
     <Compile Include="DAL\General\SecurityDepositInterestDao.cs" />
@@ -867,11 +871,11 @@
     <Compile Include="Models\Common\ProvinceMaterialReqSummaryModel.cs" />
     <Compile Include="Models\Common\TenderDocInquiryModel.cs" />
     <Compile Include="Models\Common\TransactionsPerCostCenterModel.cs" />
+    <Compile Include="Models\Common\SystemAdminInquiryModel.cs" />
     <Compile Include="Models\Construction\BulkConnectionDetailsModel.cs" />
     <Compile Include="Models\Construction\ConstructionAllModel.cs" />
     <Compile Include="Models\Construction\ConstructionCompletedModel.cs" />
     <Compile Include="Models\Construction\ConstructionCompletedDetailModel.cs" />
-    <Compile Include="Models\Construction\ConstructionCompletedPeriodicalModel.cs" />
     <Compile Include="Models\DgmDashboard\DgmPivTotalModel.cs" />
     <Compile Include="Models\DgmDashboard\DgmPivPeriodSummaryModel.cs" />
     <Compile Include="Models\DgmDashboard\DgmStockValueModel.cs" />
@@ -897,6 +901,7 @@
     <Compile Include="Models\Inventory\Ccgrnnotgenmodel.cs" />
     <Compile Include="Models\Inventory\MaterialFlowProvincialStoreModel.cs" />
     <Compile Include="Models\Inventory\Ccwiseissuemodel.cs" />
+    <Compile Include="Models\Inventory\CCIssueModel.cs" />
     <Compile Include="Models\Inventory\GrnPeriodSummaryModel.cs" />
     <Compile Include="Models\Inventory\GrnRaisedForPurchasingModels.cs" />
     <Compile Include="Models\Inventory\IssuesRaisedForJobsModel.cs" />
@@ -941,6 +946,7 @@
     <Compile Include="Models\SMC- Management Information\SMCEstimateJobStatusModel.cs" />
     <Compile Include="Models\SMC- Management Information\SMCJobProgressModel.cs" />
     <Compile Include="Models\SMC- Management Information\ProvinceWisePendingEstimationModel.cs" />
+    <Compile Include="Models\SMC- Management Information\DivisionWisePendingEstimationModel.cs" />
     <Compile Include="Models\SMC- Management Information\RegionConnectionSummaryModel.cs" />
     <Compile Include="Models\General\MeterReadingCompletionStatusModel.cs" />
     <Compile Include="Models\General\SecurityDepositInterestModel.cs" />
