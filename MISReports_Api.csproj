@@ -498,7 +498,6 @@
     <Compile Include="Controllers\SMC- Management Information\ProvinceWisePendingEstimationController.cs" />
     <Compile Include="Controllers\SMC- Management Information\RegionConnectionSummaryController.cs" />
     <Compile Include="Controllers\SMC- Management Information\DivisionEnergizedNotAccountOpenedController.cs" />
-    <Compile Include="Controllers\SMC- Management Information\AreaSMCProgressController.cs" />
     <Compile Include="Controllers\SMC- Management Information\SMCLineDetailsByProvinceController.cs" />
     <Compile Include="Controllers\Commercial\SPSStatusReportController.cs" />
     <Compile Include="Controllers\JobReportProgress\CCDocumnetInquirySPSConController.cs" />
@@ -584,6 +583,7 @@
     <Compile Include="Controllers\TrialBalance\CompanyTrialBalanceController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\IncomeExpenditure\IncomeExpenditureController.cs" />
+    <Compile Include="Controllers\IncomeExpenditure\AnnualBudgetOpexController.cs" />
     <Compile Include="Controllers\IncomeExpenditure\IncomeExpenditureRegionController.cs" />
     <Compile Include="Controllers\Inventory\InventoryAverageConsumptionController.cs" />
     <Compile Include="Controllers\Inventory\MateriaController.cs" />
@@ -794,7 +794,6 @@
     <Compile Include="DAL\SMC- Management Information\ProvinceWisePendingEstimationDAL.cs" />
     <Compile Include="DAL\SMC- Management Information\RegionConnectionSummaryDAL.cs" />
     <Compile Include="DAL\SMC- Management Information\DivisionEnergizedNotAccountOpenedDAL.cs" />
-    <Compile Include="DAL\SMC- Management Information\AreaSMCProgressDAL.cs" />
     <Compile Include="DAL\General\MeterReadingCompletionStatusDao.cs" />
     <Compile Include="DAL\General\SecurityDepositInterestDao.cs" />
     <Compile Include="DAL\SMC- Management Information\SMCLineDetailsByProvinceDAL.cs" />
@@ -948,7 +947,6 @@
     <Compile Include="Models\SMC- Management Information\ProvinceWisePendingEstimationModel.cs" />
     <Compile Include="Models\SMC- Management Information\RegionConnectionSummaryModel.cs" />
     <Compile Include="Models\SMC- Management Information\DivisionEnergizedNotAccountOpenedModel.cs" />
-    <Compile Include="Models\SMC- Management Information\AreaSMCProgressModel.cs" />
     <Compile Include="Models\General\MeterReadingCompletionStatusModel.cs" />
     <Compile Include="Models\General\SecurityDepositInterestModel.cs" />
     <Compile Include="Models\SMC- Management Information\SMCLineDetailsByProvinceModel.cs" />
@@ -1062,6 +1060,7 @@
     <Compile Include="DAL\TrialBalance\CompanyTrialBalanceRepository.cs" />
     <Compile Include="DAL\IncomeExpenditure\IncomeExpenditureRegionRepository.cs" />
     <Compile Include="DAL\IncomeExpenditure\IncomeExpenditureRepository.cs" />
+    <Compile Include="DAL\IncomeExpenditure\AnnualBudgetOpexDAL.cs" />
     <Compile Include="DAL\Inventory\InventoryAverageConsumptionRepository.cs" />
     <Compile Include="DAL\Inventory\MaterialRepository.cs" />
     <Compile Include="DAL\IncomeExpenditure\ProvinceIncomeExpenditureRepository.cs" />
@@ -1253,6 +1252,7 @@
     <Compile Include="Models\TrialBalance\AreaTrialBalanceModel.cs" />
     <Compile Include="Models\TrialBalance\CompanyTrialBalanceModel.cs" />
     <Compile Include="Models\IncomeExpenditure\IncomeExpenditureModels.cs" />
+    <Compile Include="Models\IncomeExpenditure\AnnualBudgetOpexModel.cs" />
     <Compile Include="Models\IncomeExpenditure\IncomeExpenditureRegionModel.cs" />
     <Compile Include="Models\Inventory\InventoryAverageConsumptionModels.cs" />
     <Compile Include="Models\Inventory\Material.cs" />
