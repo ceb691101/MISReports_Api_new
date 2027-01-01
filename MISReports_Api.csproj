@@ -362,6 +362,7 @@
     <Compile Include="Controllers\AreaEngineerDashboard\AreaEngineerDashboardController.cs" />
     <Compile Include="Controllers\BillCalculationController.cs" />
     <Compile Include="Controllers\BillMapController.cs" />
+    <Compile Include="Controllers\CheckList\ErrorIncbpmtett_sub_accController.cs" />
     <Compile Include="Controllers\Cash Book\AreaWiseCashBookInquiryController.cs" />
     <Compile Include="Controllers\Cash Book\CashBookInquiryDrCrController.cs" />
     <Compile Include="Controllers\Cash Book\CashBookReportController.cs" />
@@ -614,6 +615,7 @@
     <Compile Include="DAL\AreaEngineerDashboard\AreaEngineerPivTotalDAL.cs" />
     <Compile Include="DAL\AreaEngineerDashboard\AreaEngineerStockValueDAL.cs" />
     <Compile Include="DAL\BillMapRepository.cs" />
+    <Compile Include="DAL\CheckList\ErrorIncbpmtett_sub_accDAL.cs" />
     <Compile Include="DAL\Cash Book\CashBookInquiryDrCrDAL.cs" />
     <Compile Include="DAL\Cash Book\ChequeCancellationDivisionDAL.cs" />
     <Compile Include="DAL\Cash Book\ChequeDetailsInquiryDAL.cs" />
@@ -829,6 +831,7 @@
     <Compile Include="DAL\PhysicalVerification\PHVValidationRepository.cs" />
     <Compile Include="DAL\SMC- Management Information\SMCLineDetailsByProvinceDAL.cs" />
     <Compile Include="Models\AreaEngineerDashboard\AreaEngineerDashboardModel.cs" />
+    <Compile Include="Models\CheckList\ErrorIncbpmtett_sub_acc.cs" />
     <Compile Include="Models\Cash Book\AreaWiseCashBookInquiryModel.cs" />
     <Compile Include="Models\Cash Book\CashBookInquiryDrCrModel.cs" />
     <Compile Include="Models\Cash Book\CashSheetDateRangePayeeModel.cs" />
