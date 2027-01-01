@@ -165,7 +165,7 @@ namespace MISReports_Api.Services.Reporting
                         $"The generated file is not a valid PDF.\nSTDOUT:\n{stdout}\nSTDERR:\n{stderr}");
                 }
 
-                return pdfBytes;
+                return ReportExportTimestamp.AddToPdf(pdfBytes);
             }
             catch (JasperReportExecutionException)
             {

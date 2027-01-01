@@ -138,7 +138,7 @@ namespace MISReports_Api.Services.Reporting
                         $"The Jasper report process completed, but no PDF was created.\nSTDOUT:\n{stdout}\nSTDERR:\n{stderr}");
                 }
 
-                return File.ReadAllBytes(outputPdfPath);
+                return ReportExportTimestamp.AddToPdf(File.ReadAllBytes(outputPdfPath));
             }
             finally
             {

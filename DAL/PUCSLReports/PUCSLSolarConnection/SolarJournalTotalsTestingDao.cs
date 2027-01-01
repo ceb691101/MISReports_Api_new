@@ -33,6 +33,19 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
     }
 
     /// <summary>
+    /// Journal totals of one tariff category. Credit and Debit are separate sums of the
+    /// (always positive) journal amounts and are never netted. Units and EntriesWithoutRate
+    /// cover the Credit journals only.
+    /// </summary>
+    internal sealed class JournalTotals
+    {
+        public decimal Credit;
+        public decimal Debit;
+        public decimal Units;
+        public int EntriesWithoutRate;
+    }
+
+    /// <summary>
     /// Journal Amount / Journal Units for the PUCSL Testing reports (RepIdNo 244 and 257),
     /// using the SQL of the "Journals" reference document.
     ///
@@ -45,7 +58,8 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
     /// Fixed p.schm IN (1,2), Variable p.schm = 3.
     ///
     /// The document groups by crdt_code (Ordinary) and amt_stat (Bulk). Journal Amount keeps its
-    /// existing meaning: the Credit journals (crdt_code 'C', amt_stat -1).
+    /// existing meaning: the Credit journals (crdt_code 'C', amt_stat -1). Report 244 also shows the
+    /// Debit journals (crdt_code 'D', amt_stat 1) as a separate total.
     /// The document's per-tariff queries are run once, grouped by tariff, and each tariff is mapped
     /// to its category (cus_cat 'O' Ordinary, 'B' Bulk); unmapped tariffs go to Unclassified.
     ///
@@ -57,9 +71,17 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
     {
         internal const string UnclassifiedTariff = SolarJournalsRetailFormat2Dao.UnclassifiedTariff;
 
+        /// <summary>Credit journals only (Journal Amount / Units), as used by RepIdNo 257.</summary>
         public static Dictionary<string, (decimal Amount, decimal Units, int EntriesWithoutRate)> GetByTariffCategory(JournalFilter filter)
+            => GetCreditDebitByTariffCategory(filter).ToDictionary(
+                entry => entry.Key,
+                entry => (entry.Value.Credit, entry.Value.Units, entry.Value.EntriesWithoutRate),
+                StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Separate Credit and Debit journal totals per tariff category (RepIdNo 244).</summary>
+        public static Dictionary<string, JournalTotals> GetCreditDebitByTariffCategory(JournalFilter filter)
         {
-            var totals = new Dictionary<string, (decimal Amount, decimal Units, int EntriesWithoutRate)>(StringComparer.OrdinalIgnoreCase);
+            var totals = new Dictionary<string, JournalTotals>(StringComparer.OrdinalIgnoreCase);
             var db = new DBConnection();
             bool includeBulk = filter.BulkNetTypes != null && filter.BulkNetTypes.Length > 0;
 
@@ -84,7 +106,7 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
         }
 
         private static void ReadOrdinary(OleDbConnection conn, JournalFilter f, Dictionary<string, string> categories,
-            Dictionary<string, (decimal Amount, decimal Units, int EntriesWithoutRate)> totals)
+            Dictionary<string, JournalTotals> totals)
         {
             var parameters = new List<object> { f.Cycle };
             string netTypes = InList(f.OrdinaryNetTypes, parameters);
@@ -113,11 +135,11 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 $"AND n.net_type IN ({netTypes}) AND {schm}" + location + f.OrdinaryExtraCondition +
                 " GROUP BY 1, 2";
 
-            Read(conn, sql, parameters, "C", categories, totals);
+            Read(conn, sql, parameters, "C", "D", categories, totals);
         }
 
         private static void ReadBulk(OleDbConnection conn, JournalFilter f, Dictionary<string, string> categories,
-            Dictionary<string, (decimal Amount, decimal Units, int EntriesWithoutRate)> totals)
+            Dictionary<string, JournalTotals> totals)
         {
             var parameters = new List<object> { f.Cycle, f.Cycle };
             string schm = f.Scheme == JournalScheme.Variable ? "p.schm IN ('3')" : "p.schm IN ('1','2')";
@@ -148,7 +170,7 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 "AND a.area_code = c.area_cd" + location +
                 " GROUP BY 1, 2";
 
-            Read(conn, sql, parameters, "-1", categories, totals);
+            Read(conn, sql, parameters, "-1", "1", categories, totals);
         }
 
         private static string InList(string[] values, List<object> parameters)
@@ -158,9 +180,9 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
             return string.Join(",", values.Select(_ => "?"));
         }
 
-        /// <summary>Adds the rows whose status column (crdt_code / amt_stat) equals creditFlag.</summary>
-        private static void Read(OleDbConnection conn, string sql, List<object> parameters, string creditFlag,
-            Dictionary<string, string> categories, Dictionary<string, (decimal Amount, decimal Units, int EntriesWithoutRate)> totals)
+        /// <summary>Adds each row to Credit or Debit by its status column (crdt_code / amt_stat).</summary>
+        private static void Read(OleDbConnection conn, string sql, List<object> parameters, string creditFlag, string debitFlag,
+            Dictionary<string, string> categories, Dictionary<string, JournalTotals> totals)
         {
             using (var cmd = new OleDbCommand(sql, conn))
             {
@@ -170,13 +192,21 @@ namespace MISReports_Api.DAL.PUCSLReports.PUCSLSolarConnection
                 {
                     while (reader.Read())
                     {
-                        if (Text(reader, 1) != creditFlag) continue;
+                        string flag = Text(reader, 1);
+                        if (flag != creditFlag && flag != debitFlag) continue;
+
                         string category = categories.TryGetValue(Text(reader, 0), out var mapped) ? mapped : UnclassifiedTariff;
-                        totals.TryGetValue(category, out var previous);
-                        totals[category] = (
-                            previous.Amount + (reader.IsDBNull(2) ? 0m : Convert.ToDecimal(reader.GetValue(2))),
-                            previous.Units + (reader.IsDBNull(3) ? 0m : Convert.ToDecimal(reader.GetValue(3))),
-                            previous.EntriesWithoutRate + (reader.IsDBNull(4) ? 0 : Convert.ToInt32(reader.GetValue(4))));
+                        if (!totals.TryGetValue(category, out var total)) totals[category] = total = new JournalTotals();
+
+                        decimal amount = reader.IsDBNull(2) ? 0m : Convert.ToDecimal(reader.GetValue(2));
+                        if (flag == debitFlag)
+                        {
+                            total.Debit += amount;
+                            continue;
+                        }
+                        total.Credit += amount;
+                        total.Units += reader.IsDBNull(3) ? 0m : Convert.ToDecimal(reader.GetValue(3));
+                        total.EntriesWithoutRate += reader.IsDBNull(4) ? 0 : Convert.ToInt32(reader.GetValue(4));
                     }
                 }
             }

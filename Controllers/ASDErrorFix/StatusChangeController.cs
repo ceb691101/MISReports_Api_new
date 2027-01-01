@@ -421,7 +421,7 @@ namespace MISReports_Api.Controllers
         }
 
         // POST /api/asdfix/cancelpiv  (ASD Error Fix SMC: Cancel PIV)
-        // Body: { "asdNo": "123", "referenceNo": "...", "epfNo": "012345" }
+        // Body: { "asdNo": "123", "pivNo": "943.20/P59/26/0236", "epfNo": "012345" }
         [HttpPost]
         [Route("cancelpiv")]
         public IHttpActionResult CancelPiv([FromBody] CancelPivRequest request)
@@ -432,7 +432,7 @@ namespace MISReports_Api.Controllers
             if (!TryParseAsdNo(request.AsdNo, out int asdNo, out string error))
                 return Ok(Fail(error));
 
-            if (!TryRequireCode(request.ReferenceNo, "Reference No", out string referenceNo, out error))
+            if (!TryRequireCode(request.PivNo, "PIV No", out string pivNo, out error))
                 return Ok(Fail(error));
 
             if (!TryRequireEpf(request.EpfNo, out string epfNo, out error))
@@ -440,7 +440,7 @@ namespace MISReports_Api.Controllers
 
             try
             {
-                var result = new StatusChangeDAL().CancelPiv(asdNo, referenceNo, epfNo);
+                var result = new StatusChangeDAL().CancelPiv(asdNo, pivNo, epfNo);
                 return Ok(new { data = result, errorMessage = (string)null });
             }
             catch (StatusChangeException ex)
@@ -449,8 +449,8 @@ namespace MISReports_Api.Controllers
             }
             catch (Exception ex)
             {
-                logger.Error(ex, "CancelPiv failed. asdNo={asdNo}, refNo={refNo}, epfNo={epfNo}",
-                    request.AsdNo, request.ReferenceNo, request.EpfNo);
+                logger.Error(ex, "CancelPiv failed. asdNo={asdNo}, pivNo={pivNo}, epfNo={epfNo}",
+                    request.AsdNo, request.PivNo, request.EpfNo);
                 return Ok(new
                 {
                     data = (object)null,

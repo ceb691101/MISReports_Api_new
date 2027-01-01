@@ -210,6 +210,7 @@
       <HintPath>packages\Swashbuckle.Core.5.6.0\lib\net40\Swashbuckle.Core.dll</HintPath>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="netstandard" />
     <Reference Include="System.Buffers, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\System.Buffers.4.6.1\lib\net462\System.Buffers.dll</HintPath>
     </Reference>
@@ -361,6 +362,7 @@
     <Compile Include="Controllers\AreaEngineerDashboard\AreaEngineerDashboardController.cs" />
     <Compile Include="Controllers\BillCalculationController.cs" />
     <Compile Include="Controllers\BillMapController.cs" />
+    <Compile Include="Controllers\CheckList\ErrorIncbpmtett_sub_accController.cs" />
     <Compile Include="Controllers\Cash Book\AreaWiseCashBookInquiryController.cs" />
     <Compile Include="Controllers\Cash Book\CashBookInquiryDrCrController.cs" />
     <Compile Include="Controllers\Cash Book\CashBookReportController.cs" />
@@ -406,6 +408,7 @@
     <Compile Include="Controllers\Common\ProvinceMaterialReqSummaryController.cs" />
     <Compile Include="Controllers\Common\TenderDocInquiryController.cs" />
     <Compile Include="Controllers\Common\TransactionsPerCostCenterController.cs" />
+    <Compile Include="Controllers\Common\SystemAdminInquiryController.cs" />
     <Compile Include="Controllers\Construction\BulkConnectionDetailsController.cs" />
     <Compile Include="Controllers\Construction\ConstructionAllController.cs" />
     <Compile Include="Controllers\Construction\ConstructionCompletedController.cs" />
@@ -439,6 +442,7 @@
     <Compile Include="Controllers\Inventory\CcgrnnotgenController.cs" />
     <Compile Include="Controllers\Inventory\MaterialFlowProvincialStoreController.cs" />
     <Compile Include="Controllers\Inventory\CcwiseissueController.cs" />
+    <Compile Include="Controllers\Inventory\CCIssueController.cs" />
     <Compile Include="Controllers\Inventory\GrnRaisedForPurchasingController.cs" />
     <Compile Include="Controllers\Inventory\InventoryOnHandController.cs" />
     <Compile Include="Controllers\Inventory\IssueReceiptWPController.cs" />
@@ -453,6 +457,9 @@
     <Compile Include="Controllers\Inventory\QtyonHandAllRegionController.cs" />
     <Compile Include="Controllers\Inventory\QtyOnHandReorderController.cs" />
     <Compile Include="Controllers\ConstructionNew\ProgressJobsFundWiseController.cs" />
+    <Compile Include="Controllers\ConstructionNew\ProgressJobsContractorWiseController.cs" />
+    <Compile Include="Controllers\ConstructionNew\ProgressJobsWithESController.cs" />
+    <Compile Include="Controllers\ConstructionNew\SummaryInProgressFundWiseController.cs" />
     <Compile Include="Controllers\ConstructionNew\JobsPendingHandoverController.cs" />
     <Compile Include="Controllers\ConstructionNew\JobProgressWithinPeriodController.cs" />
     <Compile Include="Controllers\ConstructionNew\InProgressJobsEsController.cs" />
@@ -494,6 +501,7 @@
     <Compile Include="Controllers\SMC- Management Information\SMCJobProgressController.cs" />
     <Compile Include="Controllers\SMC- Management Information\AreaWiseSmcProgressController.cs" />
     <Compile Include="Controllers\SMC- Management Information\ProvinceWisePendingEstimationController.cs" />
+    <Compile Include="Controllers\SMC- Management Information\DivisionWisePendingEstimationController.cs" />
     <Compile Include="Controllers\SMC- Management Information\RegionConnectionSummaryController.cs" />
     <Compile Include="Controllers\SMC- Management Information\SMCLineDetailsByProvinceController.cs" />
     <Compile Include="Controllers\Commercial\SPSStatusReportController.cs" />
@@ -615,6 +623,7 @@
     <Compile Include="DAL\AreaEngineerDashboard\AreaEngineerPivTotalDAL.cs" />
     <Compile Include="DAL\AreaEngineerDashboard\AreaEngineerStockValueDAL.cs" />
     <Compile Include="DAL\BillMapRepository.cs" />
+    <Compile Include="DAL\CheckList\ErrorIncbpmtett_sub_accDAL.cs" />
     <Compile Include="DAL\Cash Book\CashBookInquiryDrCrDAL.cs" />
     <Compile Include="DAL\Cash Book\ChequeCancellationDivisionDAL.cs" />
     <Compile Include="DAL\Cash Book\ChequeDetailsInquiryDAL.cs" />
@@ -640,6 +649,7 @@
     <Compile Include="DAL\Common\ProvinceMaterialReqSummaryDAL.cs" />
     <Compile Include="DAL\Common\TenderDocInquiryDAL.cs" />
     <Compile Include="DAL\Common\TransactionsPerCostCenterDAL.cs" />
+    <Compile Include="DAL\Common\SystemAdminInquiryDAL.cs" />
     <Compile Include="DAL\Construction\BulkConnectionDetailsDAL.cs" />
     <Compile Include="DAL\Cash Book\AreaWiseCashBookInquiryDAL.cs" />
     <Compile Include="DAL\Cash Book\CashBookReportRepository.cs" />
@@ -725,6 +735,7 @@
     <Compile Include="DAL\Inventory\Ccgrnnotgendal.cs" />
     <Compile Include="DAL\Inventory\MaterialFlowProvincialStoreDAL.cs" />
     <Compile Include="DAL\Inventory\Ccwiseissuedal.cs" />
+    <Compile Include="DAL\Inventory\CCIssueDAL.cs" />
     <Compile Include="DAL\Inventory\GrnRaisedForPurchasingDAL.cs" />
     <Compile Include="DAL\Inventory\InventoryOnHandRepository.cs" />
     <Compile Include="DAL\Inventory\IssueReceiptWPDAL.cs" />
@@ -739,6 +750,9 @@
     <Compile Include="DAL\Inventory\QtyonHandAllRegionRepository.cs" />
     <Compile Include="DAL\Inventory\QtyOnHandReorderDAL.cs" />
     <Compile Include="DAL\ConstructionNew\ProgressJobsFundWiseDAL.cs" />
+    <Compile Include="DAL\ConstructionNew\ProgressJobsContractorWiseDAL.cs" />
+    <Compile Include="DAL\ConstructionNew\ProgressJobsWithESDAL.cs" />
+    <Compile Include="DAL\ConstructionNew\SummaryInProgressFundWiseDAL.cs" />
     <Compile Include="DAL\ConstructionNew\JobsPendingHandoverDAL.cs" />
     <Compile Include="DAL\ConstructionNew\JobProgressWithinPeriodDAL.cs" />
     <Compile Include="DAL\ConstructionNew\InProgressJobsEsDAL.cs" />
@@ -791,6 +805,7 @@
     <Compile Include="DAL\SMC- Management Information\SMCJobProgressDAL.cs" />
     <Compile Include="DAL\SMC- Management Information\AreaWiseSmcProgressDAL.cs" />
     <Compile Include="DAL\SMC- Management Information\ProvinceWisePendingEstimationDAL.cs" />
+    <Compile Include="DAL\SMC- Management Information\DivisionWisePendingEstimationDAL.cs" />
     <Compile Include="DAL\SMC- Management Information\RegionConnectionSummaryDAL.cs" />
     <Compile Include="DAL\General\MeterReadingCompletionStatusDao.cs" />
     <Compile Include="DAL\General\SecurityDepositInterestDao.cs" />
@@ -827,6 +842,7 @@
     <Compile Include="DAL\PhysicalVerification\PHVValidationRepository.cs" />
     <Compile Include="DAL\SMC- Management Information\SMCLineDetailsByProvinceDAL.cs" />
     <Compile Include="Models\AreaEngineerDashboard\AreaEngineerDashboardModel.cs" />
+    <Compile Include="Models\CheckList\ErrorIncbpmtett_sub_acc.cs" />
     <Compile Include="Models\Cash Book\AreaWiseCashBookInquiryModel.cs" />
     <Compile Include="Models\Cash Book\CashBookInquiryDrCrModel.cs" />
     <Compile Include="Models\Cash Book\CashSheetDateRangePayeeModel.cs" />
@@ -871,6 +887,7 @@
     <Compile Include="Models\Common\ProvinceMaterialReqSummaryModel.cs" />
     <Compile Include="Models\Common\TenderDocInquiryModel.cs" />
     <Compile Include="Models\Common\TransactionsPerCostCenterModel.cs" />
+    <Compile Include="Models\Common\SystemAdminInquiryModel.cs" />
     <Compile Include="Models\Construction\BulkConnectionDetailsModel.cs" />
     <Compile Include="Models\Construction\ConstructionAllModel.cs" />
     <Compile Include="Models\Construction\ConstructionCompletedModel.cs" />
@@ -900,6 +917,7 @@
     <Compile Include="Models\Inventory\Ccgrnnotgenmodel.cs" />
     <Compile Include="Models\Inventory\MaterialFlowProvincialStoreModel.cs" />
     <Compile Include="Models\Inventory\Ccwiseissuemodel.cs" />
+    <Compile Include="Models\Inventory\CCIssueModel.cs" />
     <Compile Include="Models\Inventory\GrnPeriodSummaryModel.cs" />
     <Compile Include="Models\Inventory\GrnRaisedForPurchasingModels.cs" />
     <Compile Include="Models\Inventory\IssuesRaisedForJobsModel.cs" />
@@ -945,6 +963,7 @@
     <Compile Include="Models\SMC- Management Information\SMCJobProgressModel.cs" />
     <Compile Include="Models\SMC- Management Information\AreaWiseSmcProgressModel.cs" />
     <Compile Include="Models\SMC- Management Information\ProvinceWisePendingEstimationModel.cs" />
+    <Compile Include="Models\SMC- Management Information\DivisionWisePendingEstimationModel.cs" />
     <Compile Include="Models\SMC- Management Information\RegionConnectionSummaryModel.cs" />
     <Compile Include="Models\General\MeterReadingCompletionStatusModel.cs" />
     <Compile Include="Models\General\SecurityDepositInterestModel.cs" />
@@ -963,6 +982,7 @@
     <Compile Include="DAL\PIV\ConsolidatedOutputVATRepository.cs" />
     <Compile Include="DAL\PhysicalVerification\PHVValidationWarehousewiseRepository.cs" />
     <Compile Include="Services\Reporting\AreaTrialBalanceJasperReportService.cs" />
+    <Compile Include="Services\Reporting\ReportExportTimestamp.cs" />
     <Compile Include="Services\Reporting\PHVObsoleteIdleJasperReportService.cs" />
     <Compile Include="DAL\PIV\CostCenterwisePivdetailsRepository.cs" />
     <Compile Include="DAL\PIV\OtherCCtoProvinceRepository.cs" />
@@ -1136,6 +1156,9 @@
     <Compile Include="Models\Inventory\MaterialCommittedStockModel.cs" />
     <Compile Include="Models\Inventory\QtyonHandAllRegionModel.cs" />
     <Compile Include="Models\ConstructionNew\ProgressJobsFundWiseModel.cs" />
+    <Compile Include="Models\ConstructionNew\ProgressJobsContractorWiseModel.cs" />
+    <Compile Include="Models\ConstructionNew\ProgressJobsWithESModel.cs" />
+    <Compile Include="Models\ConstructionNew\SummaryInProgressFundWiseModel.cs" />
     <Compile Include="Models\ConstructionNew\JobsPendingHandoverModel.cs" />
     <Compile Include="Models\ConstructionNew\JobProgressWithinPeriodModel.cs" />
     <Compile Include="Models\ConstructionNew\InProgressJobsEsModel.cs" />

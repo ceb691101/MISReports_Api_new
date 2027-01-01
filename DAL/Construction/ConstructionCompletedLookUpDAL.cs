@@ -53,9 +53,8 @@ namespace MISReports_Api.DAL
                 AND EXISTS (
                         SELECT 1 
                         FROM rep_roles_cct_new r
-                        WHERE r.roleid = :roleid
-                        AND TO_CHAR(TO_NUMBER(p.dept_id), '99999.99') = 
-                            TO_CHAR(TO_NUMBER(r.costcentre), '99999.99')
+                        WHERE UPPER(TRIM(r.roleid)) = UPPER(TRIM(:roleid))
+                        AND TRIM(p.dept_id) = TRIM(r.costcentre)
                         )
                 ORDER BY p.code_name";
 
